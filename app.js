@@ -268,7 +268,7 @@
       // パネル枠は付けない。車両ごとの行対応は維持（alignRows/ドラッグ/矛盾ジャンプに影響なし）。
       b.className='board split';
       b.innerHTML=`<div class="tt-col">${vs.map(v=>ttCell(v,origIdx(v))).join('')}</div>`
-        +`<div class="splitter" role="separator" aria-orientation="vertical" aria-label="時間割と座席の分割"><span class="grip" aria-hidden="true"></span></div>`
+        +`<div class="splitter" role="separator" aria-orientation="vertical" aria-label="時間割と座席の分割"></div>`
         +`<div class="seat-col">${vs.map(v=>seatCell(v,origIdx(v))).join('')}</div>`;
       b.scrollTop=sc;
       alignRows();

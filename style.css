@@ -275,9 +275,8 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .board.split{background:#f6f7f9;grid-template-columns:480px 28px 300px;column-gap:0;row-gap:0}
 .board.split .tt-col{padding-right:var(--sp-8)}
 .board.split .seat-col{padding-left:var(--sp-8)}
-.board.split .splitter{align-self:stretch;position:relative;display:flex;justify-content:center;align-items:flex-start;min-width:0}
+.board.split .splitter{align-self:stretch;position:relative;min-width:0}
 .board.split .splitter::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:1px;background:#d2d8e0}
-.board.split .splitter .grip{position:sticky;top:calc(50vh - 24px);width:6px;height:48px;border-radius:999px;background:#c4ccd6;box-shadow:0 0 0 3px #f6f7f9;z-index:2}
 
 /* サイドパネル（ボード／時刻表列／座席列）のスクロールバーを表示（細めスタイル） */
 /* サイドパネル（ボード／時刻表列／座席列）に細いスクロールバーを表示（6px・控えめ）。
