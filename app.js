@@ -7,10 +7,9 @@ import './data.js';
   const el=id=>document.getElementById(id);
   const boardAssets={
     info:['38111622795ffb33',16], driverOpen:['69e010b2a2c714ee',16], aideOpen:['ca71a9d8c1bc71a0',16],
-    depotSpacious:['a9c96dbbacbc1142',16], scheduleWalker:['18ddc93eae13c896',15], scheduleWalkerLarge:['9f9e0458d98f48ca',16],
+    depot:['a9c96dbbacbc1142',16], scheduleWalker:['18ddc93eae13c896',15], scheduleWheel:['9d98bd91e4bf05e3',15],
     driver:['a13695915af9d80b',13], read:['7eb07cac4409cb50',10], aide:['22682541e5fb2db3',13],
-    depot:['7cf4f0e8f7f1cd4b',15], scheduleWheel:['9d98bd91e4bf05e3',15], driverTbd:['b72e7c1eb765df8d',13],
-    aideVacant:['59131555d761fb56',13], seatAide:['bdf213b4f808cf4e',12], seatDriver:['c9b7f8a088cad399',16],
+    seatAide:['bdf213b4f808cf4e',12], seatDriver:['c9b7f8a088cad399',16],
     seatWalker:['449c54b018844f3c',16], seatWheel:['5b8589afd19fbfe0',16], countWheel:['170f9f0ffc5b177a',12],
     countWalker:['bfe05576f1baea50',12], gridDriver:['c54ea2b913c3f361',14], gridWalker:['6c2a1cf5ccbe51a3',16],
     gridStore:['7337c2c0f67cd16c',13], gridCountWheel:['808c52eafba2f51d',11], gridCountWalker:['14d895b4133c494f',11]
@@ -106,13 +105,12 @@ import './data.js';
   /* ---------- 時刻表セル（左） ---------- */
   function ttCell(veh,idx){
     const T=F.times(veh), iss=F.issues(veh);
-    const spacious=veh.v==='3号車';
     const vhasIssue=iss.length>0;   // 送迎時間・座席・同乗NG いずれかの矛盾
     const vck=vcheckHTML(veh,'tt');
     // ③クルー＋①既読/未読ドット（✓バッジ：緑=既読／グレー=未読）。クリックで指定
     const crewChip=(role,name)=>{const empty=(name==='—'||!name), tbd=(name==='当日決定'), rl=role==='drv'?'運転手':'添乗員';
       const read=!crewChanged.has(veh.v+'/'+role);   // cycle6: 初期は全員既読(緑)。変更した枠だけ未読(灰)
-      const crewIcon=role==='drv'?(empty||tbd?(spacious?'driverOpen':'driverTbd'):'driver'):(empty?(spacious?'aideOpen':'aideVacant'):'aide');
+      const crewIcon=role==='drv'?(empty||tbd?'driverOpen':'driver'):(empty?'aideOpen':'aide');
       return `<button class="crew${empty?' empty':''}${tbd?' tbd':''}" data-crew="${role}/${veh.v}" title="${empty?'クリックで'+rl+'を指定':tbd?rl+'は当日決定':name+'（'+rl+'）'}">
         <span class="cav">${boardIcon(crewIcon,role==='drv'?'steer':'person')}${(empty||tbd)?'':`<span class="cbadge${read?'':' unread'}" title="${read?'既読':'未読（伝達済み）'}">${read?boardIcon('read','check'):I('check',10)}</span>`}</span>
         <span class="cmeta"><span class="cn">${empty?rl+'を指定':name}</span></span></button>`;};
@@ -120,10 +118,10 @@ import './data.js';
     // 時刻＝数字（濃）＋発/着の小さな添字（薄）。Figma 1191-27217
     const tm=(mins,suf)=>`<span class="tt-tm"><span class="tt-h">${fmt(mins)}</span><span class="tt-u">${suf}</span></span>`;
     // デポ行＝家アイコン＋（名称は空欄・Figma通り）＋時刻
-    const depot=(mins,suf)=>`<div class="tt-row depot"><span class="hm">${boardIcon(spacious?'depotSpacious':'depot','home')}</span>${tm(mins,suf)}</div>`;
+    const depot=(mins,suf)=>`<div class="tt-row depot"><span class="hm">${boardIcon('depot','home')}</span>${tm(mins,suf)}</div>`;
     const rows=veh.people.map((p,i)=>{
       const late=F.lateOf(p,T.rows[i]), ng=veh.ngPair&&veh.ngPair.includes(p.no), bad=late||ng;
-      const pref=p.pref?`<span class="tt-pref" role="img" aria-label="${p.pref==='wheel'?'車椅子':'歩行器'}">${boardIcon(p.pref==='wheel'?'scheduleWheel':spacious?'scheduleWalkerLarge':'scheduleWalker',p.pref)}</span>`:'';
+      const pref=p.pref?`<span class="tt-pref" role="img" aria-label="${p.pref==='wheel'?'車椅子':'歩行器'}">${boardIcon(p.pref==='wheel'?'scheduleWheel':'scheduleWalker',p.pref)}</span>`:'';
       const flag=bad?`<span class="tt-flag">${I('warn')}</span>`:'';
       const pop=bad?ttPop(veh,p,ng):'';   // #1 矛盾をホバー→解消ポップオーバー
       // ハンドル無し＝バッジが先頭(x10)で家アイコンと列が揃う
@@ -144,7 +142,7 @@ import './data.js';
     const winStr=`${fmt(Math.floor(T.dep/60)*60)}–${fmt(Math.ceil(T.arr/60)*60)}`;
     const crewBottom=`<div class="tt-crew tt-crew-b"><div class="crew-grp">${crewChip('drv',veh.drv)}${crewChip('att',veh.att)}</div><span class="tt-window">${I('clock',14)} ${winStr}</span></div>`;
     const body=ttv==='a'?`${rowsHtml}${crewBottom}`:`${crew}${rowsHtml}`;
-    return `<div class="cell left${spacious?' spacious':''}${col}" data-vcell="${veh.v}" style="--acc:${c.bar};--nobg:${c.bg};--nofg:${c.fg}">
+    return `<div class="cell left${col}" data-vcell="${veh.v}" style="--acc:${c.bar};--nobg:${c.bg};--nofg:${c.fg}">
       <div class="tt-vh">
         ${vnoBadge(veh)}<span class="nm">${vname(veh)}</span>
         ${vehicleInfo(veh)}
