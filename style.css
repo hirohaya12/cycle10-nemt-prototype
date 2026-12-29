@@ -271,9 +271,14 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .board{--timetable-width:min(498px,50%);--seat-card-width:339px;--seat-pane-inset:clamp(16px,4.45cqi,48px);flex:1;min-height:0;overflow:auto;display:grid;align-content:start;background:var(--n-50)}
 .route-pair,.board.gridmode{display:grid;grid-template-columns:var(--timetable-width) minmax(0,1fr);min-width:0}
 .route-pair>.cell.left{margin-bottom:var(--sp-8)}
-.route-pair>.cell.right,.board.gridmode .seat-col{border-inline-start:1px solid var(--plan-divider)}
+.route-pair>.cell.right{border-inline-start:1px solid transparent}
+.board.gridmode .seat-col{border-inline-start:1px solid var(--plan-divider)}
 .route-pair:last-child>.cell.left{margin-bottom:0}
-.board.split{background:linear-gradient(to right,var(--n-100) var(--timetable-width),var(--n-50) var(--timetable-width))}
+/* Figma 138:23940: one continuous 1px divider, independent of the vehicle rows. */
+.board.split{background:linear-gradient(to right,
+  var(--n-100) 0 var(--timetable-width),
+  var(--plan-divider) var(--timetable-width) calc(var(--timetable-width) + 1px),
+  var(--n-50) calc(var(--timetable-width) + 1px))}
 .board.gridmode{grid-template-rows:100%;overflow:hidden}
 .board.gridmode .tt-col,.board.gridmode .seat-col{position:relative;min-width:0;overflow:auto}
 .board.gridmode .tt-col{display:flex;flex-direction:column;gap:var(--sp-8);background:var(--n-100)}
