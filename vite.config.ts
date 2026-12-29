@@ -18,6 +18,9 @@ export default defineConfig(({ mode }) => {
     build: {
       sourcemap: emitSourcemaps ? 'inline' : false,
       minify: !emitSourcemaps,
+      rolldownOptions: {
+        input: ['index.html', 'app.html', 'design-system.html', 'karte.html'],
+      },
     },
     plugins: [
 frontendAssets(),

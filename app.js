@@ -1,8 +1,27 @@
+import './data.js';
+
 // ===== 案A 描画＋インタラクション（挙動は u1 プロトタイプを踏襲） =====
 (function(){
   const F=window.PLANA, fmt=F.fmt;
   const I=(n,s)=>`<svg${s?` style="width:${s}px;height:${s}px"`:''}><use href="#ico-${n}"/></svg>`;
   const el=id=>document.getElementById(id);
+  const boardAssets={
+    info:['38111622795ffb33',16], driverOpen:['69e010b2a2c714ee',16], aideOpen:['ca71a9d8c1bc71a0',16],
+    depotSpacious:['a9c96dbbacbc1142',16], scheduleWalker:['18ddc93eae13c896',15], scheduleWalkerLarge:['9f9e0458d98f48ca',16],
+    driver:['a13695915af9d80b',13], read:['7eb07cac4409cb50',10], aide:['22682541e5fb2db3',13],
+    depot:['7cf4f0e8f7f1cd4b',15], scheduleWheel:['9d98bd91e4bf05e3',15], driverTbd:['b72e7c1eb765df8d',13],
+    aideVacant:['59131555d761fb56',13], seatAide:['bdf213b4f808cf4e',12], seatDriver:['c9b7f8a088cad399',16],
+    seatWalker:['449c54b018844f3c',16], seatWheel:['5b8589afd19fbfe0',16], countWheel:['170f9f0ffc5b177a',12],
+    countWalker:['bfe05576f1baea50',12], gridDriver:['c54ea2b913c3f361',14], gridWalker:['6c2a1cf5ccbe51a3',16],
+    gridStore:['7337c2c0f67cd16c',13], gridCountWheel:['808c52eafba2f51d',11], gridCountWalker:['14d895b4133c494f',11]
+  };
+  const boardIcon=(name,fallback)=>{
+    const [file,size]=boardAssets[name];
+    return `<span class="board-icon" aria-hidden="true"><img src="./assets/dispatch-board/${file}.svg" width="${size}" height="${size}" alt="">${I(fallback,size)}</span>`;
+  };
+  el('board').addEventListener('error',({target})=>{
+    if(target.matches('.board-icon img'))target.parentElement.classList.add('icon-fallback');
+  },true);
   // 車両ごとの配色（順番の色）。bar=アクセント濃／bg=バッジ淡tint／fg=番号文字。※紫は不使用
   const VP=[
     {bar:'#0089e4',bg:'#c9e1ff',fg:'#0089e4'}, // 1 青
@@ -45,7 +64,7 @@
     // 矛盾の割当：0=normal(黒) / >0=error(アンバー)。利用者：全員割当済み=ok(緑)。
     document.querySelector('.win').dataset.seatview=seatView;
     const allC=collapsed.size>=F.vehicles.length;   // #17 すべて折りたたみ中か
-    const svtHTML=`<div class="svtoggle" title="右の座席配置の表示切替"><button data-sv="van" class="${seatView==='van'?'on':''}">${I('list',14)}リスト</button><button data-sv="grid" class="${seatView==='grid'?'on':''}">${I('grid',14)}グリッド</button></div>`;
+    const svtHTML=`<div class="svtoggle" role="group" aria-label="座席配置の表示切替"><button data-sv="van" aria-pressed="${seatView==='van'}" class="${seatView==='van'?'on':''}">${I('list',14)}リスト</button><button data-sv="grid" aria-pressed="${seatView==='grid'}" class="${seatView==='grid'?'on':''}">${I('grid',14)}グリッド</button></div>`;
     el('stats').innerHTML=`<button class="svall" data-collapseall title="すべての車両を開閉">${I('collapse',16)}<span>${allC?'すべて展開':'すべて折りたたむ'}</span></button>
     <div class="stats">
       <span class="stat ${iss?'err':''}" data-scroll><span class="ic">${I('warn',16)}</span><span class="l">矛盾の割当</span><b>${iss}</b></span>
@@ -87,22 +106,24 @@
   /* ---------- 時刻表セル（左） ---------- */
   function ttCell(veh,idx){
     const T=F.times(veh), iss=F.issues(veh);
+    const spacious=veh.v==='3号車';
     const vhasIssue=iss.length>0;   // 送迎時間・座席・同乗NG いずれかの矛盾
     const vck=vcheckHTML(veh,'tt');
     // ③クルー＋①既読/未読ドット（✓バッジ：緑=既読／グレー=未読）。クリックで指定
     const crewChip=(role,name)=>{const empty=(name==='—'||!name), tbd=(name==='当日決定'), rl=role==='drv'?'運転手':'添乗員';
       const read=!crewChanged.has(veh.v+'/'+role);   // cycle6: 初期は全員既読(緑)。変更した枠だけ未読(灰)
+      const crewIcon=role==='drv'?(empty||tbd?(spacious?'driverOpen':'driverTbd'):'driver'):(empty?(spacious?'aideOpen':'aideVacant'):'aide');
       return `<button class="crew${empty?' empty':''}${tbd?' tbd':''}" data-crew="${role}/${veh.v}" title="${empty?'クリックで'+rl+'を指定':tbd?rl+'は当日決定':name+'（'+rl+'）'}">
-        <span class="cav">${I(role==='drv'?'steer':'person')}${(empty||tbd)?'':`<span class="cbadge${read?'':' unread'}" title="${read?'既読':'未読（伝達済み）'}">${I('check',10)}</span>`}</span>
+        <span class="cav">${boardIcon(crewIcon,role==='drv'?'steer':'person')}${(empty||tbd)?'':`<span class="cbadge${read?'':' unread'}" title="${read?'既読':'未読（伝達済み）'}">${read?boardIcon('read','check'):I('check',10)}</span>`}</span>
         <span class="cmeta"><span class="cn">${empty?rl+'を指定':name}</span></span></button>`;};
     const crew=`<div class="tt-crew">${crewChip('drv',veh.drv)}${crewChip('att',veh.att)}</div>`;
     // 時刻＝数字（濃）＋発/着の小さな添字（薄）。Figma 1191-27217
     const tm=(mins,suf)=>`<span class="tt-tm"><span class="tt-h">${fmt(mins)}</span><span class="tt-u">${suf}</span></span>`;
     // デポ行＝家アイコン＋（名称は空欄・Figma通り）＋時刻
-    const depot=(mins,suf)=>`<div class="tt-row depot"><span class="hm">${I('home')}</span>${tm(mins,suf)}</div>`;
+    const depot=(mins,suf)=>`<div class="tt-row depot"><span class="hm">${boardIcon(spacious?'depotSpacious':'depot','home')}</span>${tm(mins,suf)}</div>`;
     const rows=veh.people.map((p,i)=>{
       const late=F.lateOf(p,T.rows[i]), ng=veh.ngPair&&veh.ngPair.includes(p.no), bad=late||ng;
-      const pref=p.pref==='wheel'?`<span class="tt-pref">${I('wheel')}</span>`:p.pref==='walker'?`<span class="tt-pref">${I('walker')}</span>`:'';
+      const pref=p.pref?`<span class="tt-pref" role="img" aria-label="${p.pref==='wheel'?'車椅子':'歩行器'}">${boardIcon(p.pref==='wheel'?'scheduleWheel':spacious?'scheduleWalkerLarge':'scheduleWalker',p.pref)}</span>`:'';
       const flag=bad?`<span class="tt-flag">${I('warn')}</span>`:'';
       const pop=bad?ttPop(veh,p,ng):'';   // #1 矛盾をホバー→解消ポップオーバー
       // ハンドル無し＝バッジが先頭(x10)で家アイコンと列が揃う
@@ -123,25 +144,36 @@
     const winStr=`${fmt(Math.floor(T.dep/60)*60)}–${fmt(Math.ceil(T.arr/60)*60)}`;
     const crewBottom=`<div class="tt-crew tt-crew-b"><div class="crew-grp">${crewChip('drv',veh.drv)}${crewChip('att',veh.att)}</div><span class="tt-window">${I('clock',14)} ${winStr}</span></div>`;
     const body=ttv==='a'?`${rowsHtml}${crewBottom}`:`${crew}${rowsHtml}`;
-    return `<div class="cell left${col}" data-vcell="${veh.v}" style="--acc:${c.bar};--nobg:${c.bg};--nofg:${c.fg}">
+    return `<div class="cell left${spacious?' spacious':''}${col}" data-vcell="${veh.v}" style="--acc:${c.bar};--nobg:${c.bg};--nofg:${c.fg}">
       <div class="tt-vh">
         ${vnoBadge(veh)}<span class="nm">${vname(veh)}</span>
-        <span class="vinfo-wrap"><button class="vinfo" title="車両の詳細（ホバー）">${I('info')}</button>${vehPopHTML(veh)}</span>
+        ${vehicleInfo(veh)}
         <span class="tt-sum"><b>${veh.people.length}名</b><span class="tt-sep">・</span>${Math.max(0,Math.round(T.arr-T.dep))}min</span>
         <span class="vchev" data-collapse="${veh.v}" title="折りたたみ">${I('cr')}</span></div>
       ${body}
     </div>`;
   }
 
+  function vehicleInfo(veh){
+    return `<span class="vinfo-wrap"><button type="button" class="vinfo" aria-label="${vname(veh)}の詳細" aria-expanded="false">${boardIcon('info','info')}</button>${vehPopHTML(veh)}</span>`;
+  }
+  function closeVehicleInfo(){
+    document.querySelectorAll('.vinfo[aria-expanded="true"]').forEach(btn=>{
+      btn.setAttribute('aria-expanded','false');
+      btn.nextElementSibling.classList.remove('pinned','show');
+    });
+  }
+
   /* ---------- 座席グリッド（2ペイン・グリッドビュー共通） ---------- */
   function seatCellsHTML(veh){
     const seats=F.seatsOf(veh);
+    const grid=seatView==='grid';
     const orderNo=no=>veh.people.findIndex(p=>p.no===no)+1;
     return seats.map(s=>{
       if(s.empty)return `<div class="seat empty"></div>`;
-      if(s.crew)return `<div class="seat crew${s.crew==='att'?' attendant':''}">${I(s.crew==='drv'?'steer':'person')}<span class="role">${s.crew==='drv'?'運転手':'添乗員'}</span></div>`;
+      if(s.crew)return `<div class="seat crew ${s.crew==='att'?'attendant':'driver'}">${s.crew==='att'?boardIcon('seatAide','person'):boardIcon(grid?'gridDriver':'seatDriver','steer')}<span class="role">${s.crew==='drv'?'運転手':'添乗員'}</span></div>`;
       // 予備(flex)は自動割当対象外（passSeatsで除外）だが、空席としてドラッグ移動可（下の通常描画＝data-seat付き）
-      if(s.walker)return `<div class="seat store">${I('box')}<span class="role">歩行器収納</span></div>`;
+      if(s.walker)return `<div class="seat store">${boardIcon(grid?'gridStore':'seatWalker','walker')}<span class="role">歩行器収納</span></div>`;
       const wide=s.wheel?' wide wheelseat':'';
       const no=veh.seat[s.id], p=no&&veh.people.find(x=>x.no===no);
       // 乗りやすさ（席位置ごと）＝空席にも提案を出す
@@ -150,7 +182,7 @@
       if(!p)return `<div class="seat pass emptyseat${wide}" data-seat="${veh.v}/${s.id}">${s.wheel?`<span class="snm">${I('wheel')}車椅子席</span>`:''}${easeTipFor(true)}</div>`;
       const bad=F.seatBad(veh,s.id);
       // 車椅子/歩行器アイコンは右上
-      const prefIc=p.pref==='wheel'?`<span class="pref-ic">${I('wheel')}</span>`:p.pref==='walker'?`<span class="pref-ic">${I('walker')}</span>`:'';
+      const prefIc=p.pref?`<span class="pref-ic" role="img" aria-label="${p.pref==='wheel'?'車椅子':'歩行器'}">${boardIcon(p.pref==='wheel'?'seatWheel':grid?'gridWalker':'seatWalker',p.pref)}</span>`:'';
       const pop=bad?seatPop(veh,s.id):'';
       const easeTip=easeTipFor(!bad);
       return `<div class="seat pass${wide}${bad?' bad haspop':''}" draggable="true" data-seat="${veh.v}/${s.id}" data-k="${veh.v}/${p.no}">
@@ -169,13 +201,13 @@
     const wCap=seats.filter(s=>s.wheel).length, wUse=veh.people.filter(p=>p.pref==='wheel').length;
     const sCap=seats.filter(s=>s.walker).length, sUse=Math.min(sCap,veh.people.filter(p=>p.pref==='walker').length);
     const ss=[];
-    if(wCap)ss.push(`<span class="ss" title="車椅子スペース 使用/キャパ">${I('wheel',11)}${wUse}/${wCap}</span>`);
-    if(sCap)ss.push(`<span class="ss" title="歩行器収納 使用/キャパ">${I('box',11)}${sUse}/${sCap}</span>`);
+    if(wCap)ss.push(`<span class="ss" title="車椅子スペース 使用/キャパ">${boardIcon(seatView==='grid'?'gridCountWheel':'countWheel','wheel')}${wUse}/${wCap}</span>`);
+    if(sCap)ss.push(`<span class="ss" title="歩行器収納 使用/キャパ">${boardIcon(seatView==='grid'?'gridCountWalker':'countWalker','walker')}${sUse}/${sCap}</span>`);
     const seatStats=ss.length?`<span class="seat-stats">${ss.join('')}</span>`:'';
     const cells=seatCellsHTML(veh);
     const c=vp(idx), col=collapsed.has(veh.v)?' collapsed':'';
     return `<div class="cell right${col}" data-vcell="${veh.v}" style="--acc:${c.bar};--nobg:${c.bg};--nofg:${c.fg}">
-      <div class="seat-head">${vnoBadge(veh)}<span class="nm">${vname(veh)}</span><span class="vinfo-wrap"><button class="vinfo" title="車両の詳細（ホバー）">${I('info')}</button>${vehPopHTML(veh)}</span><span class="vchev" data-collapse="${veh.v}" title="折りたたみ">${I('cr')}</span></div>
+      <div class="seat-head">${vnoBadge(veh)}<span class="nm">${vname(veh)}</span>${vehicleInfo(veh)}<span class="vchev" data-collapse="${veh.v}" title="折りたたみ">${I('cr')}</span></div>
       <div class="seat-wrap"><div class="seat-grid">${cells}</div>${seatStats?`<div class="seat-statsb">${ss.join('')}</div>`:''}</div>
     </div>`;
   }
@@ -245,16 +277,6 @@
   // ボードの並び順：dep=出発時刻順 / vno=号車順。色は号車に固定するため元のindexを渡す
   const boardOrder=()=>sortMode==='vno'?F.vehicles.slice():[...F.vehicles].sort((a,b)=>F.toMin(a.dep)-F.toMin(b.dep));
   const origIdx=v=>F.vehicles.indexOf(v);
-  // リスト表示：時間割パネルと座席パネルを別コンテナ化した上で、車両ごとに左右の高さを揃えて整列を維持
-  function alignRows(){
-    const b=el('board'); if(!b||b.classList.contains('gridmode'))return;
-    const tt=b.querySelector('.tt-col'), sc=b.querySelector('.seat-col'); if(!tt||!sc)return;
-    const L=[...tt.children], R=[...sc.children], n=Math.min(L.length,R.length);
-    for(let i=0;i<n;i++){L[i].style.minHeight='';R[i].style.minHeight='';}
-    requestAnimationFrame(()=>{
-      for(let i=0;i<n;i++){const h=Math.max(L[i].offsetHeight,R[i].offsetHeight);L[i].style.minHeight=h+'px';R[i].style.minHeight=h+'px';}
-    });
-  }
   function renderBoard(){
     const b=el('board'), sc=b.scrollTop, vs=boardOrder();
     if(seatView==='grid'){
@@ -264,14 +286,10 @@
         +`<div class="seat-col">${vs.map(v=>seatCell(v,origIdx(v))).join('')}</div>`;
       syncGridScroll();
     }else{
-      // 時間割と座席はスプリットビュー。中央のスプリッター(仕切りバー)で左右を分割。
-      // パネル枠は付けない。車両ごとの行対応は維持（alignRows/ドラッグ/矛盾ジャンプに影響なし）。
+      // 時間割と座席のペアを同じ行に置き、狭い画面では車両ごとに縦に並べる。
       b.className='board split';
-      b.innerHTML=`<div class="tt-col">${vs.map(v=>ttCell(v,origIdx(v))).join('')}</div>`
-        +`<div class="splitter" role="separator" aria-orientation="vertical" aria-label="時間割と座席の分割"></div>`
-        +`<div class="seat-col">${vs.map(v=>seatCell(v,origIdx(v))).join('')}</div>`;
+      b.innerHTML=vs.map(v=>`<section class="route-pair" aria-label="${v.v} ${vname(v)}">${ttCell(v,origIdx(v))}${seatCell(v,origIdx(v))}</section>`).join('');
       b.scrollTop=sc;
-      alignRows();
     }
     updateCnav();
   }
@@ -326,7 +344,7 @@
     setTimeout(updateCnav,420);
   }
   el('board').addEventListener('scroll',updateCnav,{passive:true});
-  window.addEventListener('resize',()=>{positionCnav();updateCnav();alignRows();});
+  window.addEventListener('resize',()=>{positionCnav();updateCnav();});
   function syncGridScroll(){
     const tt=el('board').querySelector('.tt-col'), scol=el('board').querySelector('.seat-col');
     if(!tt||!scol)return;
@@ -628,13 +646,14 @@
     const vinfoBtn=e.target.closest('.vinfo');
     if(vinfoBtn){ const vw=vinfoBtn.closest('.vinfo-wrap'), pop=vw.querySelector('.vpop');
       const willPin=!pop.classList.contains('pinned');
-      document.querySelectorAll('.vpop.pinned').forEach(p=>p.classList.remove('pinned','show'));
+      closeVehicleInfo();
       if(willPin){const r=vw.getBoundingClientRect();
         pop.style.left=Math.max(8,Math.min(r.left-6,window.innerWidth-250))+'px';
         pop.style.top=Math.min(r.bottom+6,window.innerHeight-330)+'px';
-        pop.classList.add('pinned','show');}
+        pop.classList.add('pinned','show');
+        vinfoBtn.setAttribute('aria-expanded','true');}
       return; }
-    if(!e.target.closest('.vpop')) document.querySelectorAll('.vpop.pinned').forEach(p=>p.classList.remove('pinned','show')); // 外側クリックで解除
+    if(!e.target.closest('.vpop'))closeVehicleInfo(); // 外側クリックで解除
     // パンくず（案d）：一覧へ／便ドロップダウン開閉／お迎え・お送り切替
     if(e.target.closest('[data-crumb-list]')){ if(screen==='detail')goList(); return; }
     const ctog=e.target.closest('[data-crumb-toggle]');
@@ -671,7 +690,11 @@
     // ⑦ 右の座席配置：車両ビュー⇄グリッド(2×n) 切替（UI組み込みトグル）
     const sv=e.target.closest('[data-sv]');
     if(sv){seatView=sv.dataset.sv; document.querySelector('.win').dataset.seatview=seatView;
-      document.querySelectorAll('.svtoggle [data-sv]').forEach(b=>b.classList.toggle('on',b.dataset.sv===seatView)); renderBoard(); return;}
+      document.querySelectorAll('.svtoggle [data-sv]').forEach(b=>{
+        const active=b.dataset.sv===seatView;
+        b.classList.toggle('on',active);
+        b.setAttribute('aria-pressed',String(active));
+      }); renderBoard(); return;}
     // #17 すべて展開/折りたたみ
     if(e.target.closest('[data-collapseall]')){
       if(collapsed.size>=F.vehicles.length)collapsed.clear();
@@ -1058,7 +1081,7 @@
     si.addEventListener('keydown',e=>{if(e.key==='Escape'){sp.classList.remove('on');si.blur();}});
   })();
 
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenus();closeVehicleInfo();}});
   // 検索候補の外側クリックで閉じる
   document.addEventListener('click',e=>{if(!e.target.closest('.search')){const sp=el('searchPop'); if(sp)sp.classList.remove('on');}});
 })();
