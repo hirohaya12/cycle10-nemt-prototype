@@ -245,6 +245,16 @@
   // ボードの並び順：dep=出発時刻順 / vno=号車順。色は号車に固定するため元のindexを渡す
   const boardOrder=()=>sortMode==='vno'?F.vehicles.slice():[...F.vehicles].sort((a,b)=>F.toMin(a.dep)-F.toMin(b.dep));
   const origIdx=v=>F.vehicles.indexOf(v);
+  // リスト表示：時間割パネルと座席パネルを別コンテナ化した上で、車両ごとに左右の高さを揃えて整列を維持
+  function alignRows(){
+    const b=el('board'); if(!b||b.classList.contains('gridmode'))return;
+    const tt=b.querySelector('.tt-col'), sc=b.querySelector('.seat-col'); if(!tt||!sc)return;
+    const L=[...tt.children], R=[...sc.children], n=Math.min(L.length,R.length);
+    for(let i=0;i<n;i++){L[i].style.minHeight='';R[i].style.minHeight='';}
+    requestAnimationFrame(()=>{
+      for(let i=0;i<n;i++){const h=Math.max(L[i].offsetHeight,R[i].offsetHeight);L[i].style.minHeight=h+'px';R[i].style.minHeight=h+'px';}
+    });
+  }
   function renderBoard(){
     const b=el('board'), sc=b.scrollTop, vs=boardOrder();
     if(seatView==='grid'){
@@ -254,9 +264,12 @@
         +`<div class="seat-col">${vs.map(v=>seatCell(v,origIdx(v))).join('')}</div>`;
       syncGridScroll();
     }else{
+      // リストも時間割パネル/座席パネルの2分割構造に（Figmaでも別ビューとして読める）
       b.className='board';
-      b.innerHTML=vs.map(v=>ttCell(v,origIdx(v))+seatCell(v,origIdx(v))).join('');
+      b.innerHTML=`<div class="tt-col">${vs.map(v=>ttCell(v,origIdx(v))).join('')}</div>`
+        +`<div class="seat-col">${vs.map(v=>seatCell(v,origIdx(v))).join('')}</div>`;
       b.scrollTop=sc;
+      alignRows();
     }
     updateCnav();
   }
@@ -311,7 +324,7 @@
     setTimeout(updateCnav,420);
   }
   el('board').addEventListener('scroll',updateCnav,{passive:true});
-  window.addEventListener('resize',()=>{positionCnav();updateCnav();});
+  window.addEventListener('resize',()=>{positionCnav();updateCnav();alignRows();});
   function syncGridScroll(){
     const tt=el('board').querySelector('.tt-col'), scol=el('board').querySelector('.seat-col');
     if(!tt||!scol)return;
