@@ -455,7 +455,7 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .seat.pass{background:#eceff4;border:0;cursor:grab}
 .seat.pass:hover:not(.sel){border-color:#c6c0ef;box-shadow:0 0 0 2px rgba(121,80,191,.08)}
 .seat.pass.wide{grid-column:span 2}
-.seat.pass.wheelseat{background:#fff;border-color:#cfd6e0}
+.seat.pass.wheelseat{background:#eceff4;border:0}
 /* 空席＝破線枠#dce3ed 1.333px（Figma 1191-20815） */
 .seat.pass.emptyseat{background:#fcfcfe;border:1.333px dashed #dce3ed;align-items:center;justify-content:center;color:var(--text-faint)}
 .seat.pass.hl:not(.sel){border-color:#c6c0ef;box-shadow:0 0 0 2px rgba(121,80,191,.08)}
