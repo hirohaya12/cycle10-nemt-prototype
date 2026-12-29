@@ -125,14 +125,13 @@ import './data.js';
       const pref=p.pref?`<span class="tt-pref" role="img" aria-label="${p.pref==='wheel'?'車椅子':'歩行器'}">${boardIcon(p.pref==='wheel'?'scheduleWheel':'scheduleWalker',p.pref)}</span>`:'';
       const flag=bad?`<span class="tt-flag">${I('warn')}</span>`:'';
       const pop=bad?ttPop(veh,p,ng):'';   // #1 矛盾をホバー→解消ポップオーバー
-      // ハンドル無し＝バッジが先頭(x10)で家アイコンと列が揃う
+      // 順番も含めて、時間割の行全体を選択・ドラッグの対象にする。
       return `<div class="tt-row pass${bad?' ng haspop':''}" draggable="true" data-k="${veh.v}/${p.no}" data-s="${veh.v}/${p.no}">
-        <span class="tt-handle" title="ドラッグで順番を入れ替え">${I('grip')}</span>
-        <span class="tt-no">${i+1}</span>
-        <div class="tt-card">
+        <button type="button" class="tt-card" aria-pressed="false">
+          <span class="tt-no">${i+1}</span>
           <span class="tt-nm">${p.nm}</span>${pref}${flag}
           ${tm(T.rows[i],'着')}
-        </div>
+        </button>
         <span class="tt-kebab" data-kebab="${veh.v}/${p.no}">${I('more')}</span>
         ${pop}
       </div>`;}).join('');
@@ -713,14 +712,20 @@ import './data.js';
     if(e.target.closest('[data-done]')){toast('変更がないため、公開は不要です');return;}
     const kb=e.target.closest('[data-kebab]');
     if(kb){openMenu(kb,kb.dataset.kebab);return;}
-    // 選択連動（ケバブ/ハンドル以外）
+    // 選択連動（ケバブなどの別操作を除く）
     const k=e.target.closest('.board [data-k]');
-    if(k&&!e.target.closest('[data-kebab],.tt-handle,.shandle,.seatpop')){
-      const on=k.classList.contains('sel');
-      document.querySelectorAll('.board .sel').forEach(x=>x.classList.remove('sel'));
-      if(!on)document.querySelectorAll(`[data-k="${k.dataset.k}"]`).forEach(x=>x.classList.add('sel'));
+    if(k&&!e.target.closest('[data-kebab],.shandle,.seatpop')){
+      selectPassenger(k.classList.contains('sel')?null:k.dataset.k);
     }
   });
+
+  function selectPassenger(key){
+    el('board').querySelectorAll('[data-k]').forEach(item=>{
+      const selected=item.dataset.k===key;
+      item.classList.toggle('sel',selected);
+      item.querySelector('.tt-card')?.setAttribute('aria-pressed',String(selected));
+    });
+  }
 
   /* ---------- ドラッグ（時刻表＝並べ替え交換 / 座席＝入替）→ 同車両再計算 ---------- */
   let dKey=null,dMode=null;
@@ -1061,9 +1066,8 @@ import './data.js';
     const cell=document.querySelector(`.cell.left[data-vcell="${vn}"]`);
     if(cell){cell.scrollIntoView({behavior:'smooth',block:'center'});
       cell.classList.add('flash'); setTimeout(()=>cell.classList.remove('flash'),1600);}
-    if(no){document.querySelectorAll('.board .sel').forEach(x=>x.classList.remove('sel'));
-      document.querySelectorAll(`[data-k="${vn}/${no}"]`).forEach(x=>x.classList.add('sel'));
-      setTimeout(()=>document.querySelectorAll('.board .sel').forEach(x=>x.classList.remove('sel')),2600);}
+    if(no){selectPassenger(`${vn}/${no}`);
+      setTimeout(()=>selectPassenger(null),2600);}
   }
   (function(){const si=el('searchInput'), sp=el('searchPop'); if(!si||!sp)return;
     si.addEventListener('input',()=>{const q=si.value.trim();

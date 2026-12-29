@@ -107,7 +107,7 @@
 button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible,
 .crew:focus-visible,.stat[data-scroll]:focus-visible,.menu .mi:focus-visible,
 .menu2 .li:focus-visible,.crewpop .ci:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-.tt-row.pass:focus-visible .tt-card,.seat.pass:focus-visible,.btn:focus-visible,
+.seat.pass:focus-visible,.btn:focus-visible,
 .iconbtn:focus-visible,.tb-back:focus-visible,.rail .ic:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -372,7 +372,7 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .crew.tbd .cav{border-style:dashed;color:var(--text-muted)}
 .crew.tbd .cn{color:var(--text-sub)}
 .crewpop .ci .av.tbd{background:var(--hover);color:var(--text-sub)}
-/* 時刻表行は外側の面・枠・余白を持たず、番号＋白カードだけで構成 */
+/* 時刻表行は番号・氏名・時刻をまとめたカードで構成 */
 /* 行はフラット・間に細い仕切り線（Figma 1191-27060 border-t #f2f2fa） */
 .tt-rows{display:flex;flex-direction:column;gap:0;width:auto;background:transparent;border:0;padding:0 var(--sp-24) var(--sp-16)}
 .tt-rows .tt-row+.tt-row{border-top:1px solid var(--line2)}
@@ -380,12 +380,12 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .tt-row.depot{display:flex;align-items:center;gap:var(--sp-12);min-height:44px;padding:var(--sp-8) 0;position:relative;color:var(--text-sub);background:transparent}
 .tt-row.depot .hm{width:24px;display:grid;place-items:center}.tt-row.depot .hm svg{width:15px;height:15px;color:var(--text-faint)}
 .tt-row.depot .nm{color:var(--text-muted);font-size:var(--fs-body)}
-/* 乗客行：番号(枠なし・車両色・W6) + 白カード */
+/* 乗客行：番号はカード内に置き、すべての状態で表示する */
 .tt-row.pass{display:flex;align-items:center;gap:0;position:relative;cursor:grab}
 /* 番号は車両ごとの色分けをやめ、単一色に統一（リストアイテムがバラバラに見えないように） */
 .tt-no{width:26px;height:26px;flex:none;display:grid;place-items:center;background:none;color:#5b616e;font-size:var(--fs-body);font-weight:var(--fw-em);font-family:var(--font-sans);font-variant-numeric:tabular-nums}
 /* 行の面・枠は無し（フラット）。ホバー/選択時だけ枠・面が立つ */
-.tt-card{flex:1 0 0;min-width:0;display:flex;align-items:center;gap:var(--sp-12);height:44px;padding:var(--sp-4) 0 var(--sp-4) var(--sp-8);background:none;border:1px solid transparent;border-radius:var(--r-xs)}
+.tt-card{flex:1 0 0;min-width:0;display:flex;align-items:center;gap:var(--sp-12);height:44px;padding:var(--sp-4) 0;font:inherit;color:inherit;text-align:start;cursor:inherit;background:none;border:1px solid transparent;border-radius:var(--r-xs)}
 /* ホバー／ペイン連動＝控えめ（薄い紫枠＋ごく淡いリング・面なし） */
 .tt-row.pass:hover:not(.sel) .tt-card,
 .tt-row.pass.hl:not(.sel) .tt-card{border-color:#c6c0ef;box-shadow:0 0 0 2px rgba(121,80,191,.08)}
@@ -401,10 +401,6 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .tt-tm{margin-left:auto;display:inline-flex;align-items:flex-end;gap:var(--sp-4);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
 .tt-tm .tt-h{font-size:var(--fs-body);color:var(--text-strong);line-height:1.2}
 .tt-tm .tt-u{font-size:var(--fs-micro);color:var(--text-sub);line-height:1.2}
-.tt-handle{position:absolute;left:0;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--text-muted);opacity:0;transition:.12s;cursor:grab;pointer-events:none}
-.tt-handle svg{width:15px;height:15px}
-.tt-row.pass:hover .tt-no{opacity:0}
-.tt-row.pass:hover .tt-handle{opacity:1}
 .tt-kebab{position:absolute;top:50%;right:7px;transform:translateY(-50%);width:17px;height:21px;border-radius:var(--r-sm);display:grid;place-items:center;color:var(--text-muted);opacity:0;cursor:pointer;border:1px solid transparent;background:#fff}
 .tt-kebab svg{width:15px;height:15px}
 .tt-kebab:hover{background:var(--brand-tint2);color:var(--brand)}
@@ -543,11 +539,11 @@ body.dragging .seat-ease{opacity:0!important;visibility:hidden!important}
 .drop-ok{box-shadow:0 0 0 2px var(--brand) inset !important;background:#eceafc !important}
 /* 座席のスワップ先ハイライト */
 .seat.pass.swap-hint{box-shadow:0 0 0 2px var(--brand) inset}
-/* 時刻表の行は「番号＋カード」構造。枠はカードだけに出す（番号列に紫枠が出るバグ回避） */
+/* 時刻表の行全体にドロップ先を表示 */
 .tt-row.pass.swap-hint .tt-card{box-shadow:0 0 0 2px var(--brand) inset;background:#eceafc}
 .swap-hint::after{content:"⇄ 交換";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:var(--fs-body);font-weight:var(--fw-regular);color:var(--brand);background:#fff;border:1px solid #cfcbf2;border-radius:var(--r-sm);padding:var(--sp-4) var(--sp-8);z-index:6;pointer-events:none;box-shadow:0 2px 6px rgba(121,80,191,.2)}
 /* A3: 順番の挿入位置インジケータ（行間の線＋左端のドット） */
-.tt-row.pass.insert-before::before,.tt-row.pass.insert-after::after{content:"";position:absolute;left:24px;right:2px;height:3px;border-radius:var(--r-full);background:var(--brand);z-index:7;box-shadow:-5px 0 0 -1px var(--brand)}
+.tt-row.pass.insert-before::before,.tt-row.pass.insert-after::after{content:"";position:absolute;left:5px;right:2px;height:3px;border-radius:var(--r-full);background:var(--brand);z-index:7;box-shadow:-5px 0 0 -1px var(--brand)}
 .tt-row.pass.insert-before::before{top:-4px}
 .tt-row.pass.insert-after::after{bottom:-4px}
 
@@ -560,7 +556,7 @@ body.dragging .seat-ease{opacity:0!important;visibility:hidden!important}
 
 /* ===== Trello風 二層メニュー ===== */
 .scrim{position:fixed;inset:0;background:rgba(23,27,38,.42);z-index:50}
-/* ケバブ展開時の持ち上げは「カード」だけに（番号列を含む行全体だと左にズレて見えるため） */
+/* ケバブ展開時は番号を含めたカード全体を持ち上げる */
 .tt-row.focus{z-index:60}
 .tt-row.focus .tt-card{background:#fff;box-shadow:0 10px 30px rgba(20,25,40,.25)}
 .menu{position:fixed;z-index:61;width:234px;background:#fff;border-radius:var(--r-md);box-shadow:var(--elev-3);padding:var(--sp-8);animation:mpop .12s ease}
@@ -725,7 +721,7 @@ body.dragging .seat-ease{opacity:0!important;visibility:hidden!important}
 .win[data-states="md3"] .seat.pass.hl::after{opacity:var(--st-hover)}
 .win[data-states="md3"] .tt-row.pass:active .tt-card::after,
 .win[data-states="md3"] .seat.pass:active::after{opacity:var(--st-press)}
-.win[data-states="md3"] .tt-row.pass:focus-visible .tt-card::after,
+.win[data-states="md3"] .tt-card:focus-visible::after,
 .win[data-states="md3"] .seat.pass:focus-visible::after{opacity:var(--st-focus)}
 /* 既定の枠/リング/面hover を無効化（オーバーレイだけにする） */
 .win[data-states="md3"] .tt-row.pass:hover:not(.sel) .tt-card,
@@ -1076,10 +1072,12 @@ body.dragging .seat-ease{opacity:0!important;visibility:hidden!important}
 .board .tt-crew .cn{font-size:14px;line-height:1.44}
 .board .tt-rows{gap:var(--sp-8)}
 .board .tt-row+.tt-row{border:0}
-.board .tt-no,.board .tt-handle,.board .hm{width:16px}
+.board .tt-no,.board .hm{width:16px}
+.board .tt-no{min-width:2ch}
 .board .tt-no,.board .tt-nm{font:600 16px/1.6 var(--font-w6)}
 .board .tt-no{color:var(--ok)}
 .board .tt-card{height:auto;min-height:44px;gap:var(--sp-8)}
+.board .tt-card:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .board .tt-tm{gap:var(--sp-8);align-items:baseline}
 .board .tt-tm span{font-size:16px;line-height:1.6}
 .board .tt-h{color:var(--text-sub)}
