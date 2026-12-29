@@ -271,13 +271,13 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 /* v10🔴: リスト表示も「時間割パネル」と「座席パネル」の2分割ビューに（同一グリッドの別アイテムにしない）。車両ごとの行は高さを揃えて整列を維持 */
 .board:not(.gridmode) .tt-col,.board:not(.gridmode) .seat-col{display:flex;flex-direction:column;gap:var(--sp-32);min-width:0}
 .board:not(.gridmode) .seat-col{align-items:stretch}
-/* ── 分割ビュー：時間割パネル／座席パネルを「全く別のビュー」として独立させる ── */
-.board.split{background:#eaedf2}
-.board.split .pane{display:flex;flex-direction:column;min-width:0;align-self:start;background:#f6f8fb;border:1px solid #e1e7ef;border-radius:18px;overflow:hidden}
-.board.split .pane-head{position:sticky;top:0;z-index:3;display:flex;align-items:baseline;gap:var(--sp-12);padding:var(--sp-16) var(--sp-24);background:#f6f8fb;border-bottom:1px solid #e1e7ef}
-.board.split .pane-head .pane-ttl{font-size:var(--fs-strong);font-weight:var(--fw-em);font-family:var(--font-sans);color:var(--text-strong);letter-spacing:.01em}
-.board.split .pane-head .pane-sub{font-size:var(--fs-body);color:var(--text-muted)}
-.board.split .tt-col,.board.split .seat-col{gap:var(--sp-24);padding:var(--sp-20) var(--sp-24) var(--sp-24)}
+/* ── スプリットビュー：中央のスプリッター(仕切りバー)で左=時間割／右=座席を分割。パネル枠は付けない ── */
+.board.split{background:#f6f7f9;grid-template-columns:480px 28px 300px;column-gap:0;row-gap:0}
+.board.split .tt-col{padding-right:var(--sp-8)}
+.board.split .seat-col{padding-left:var(--sp-8)}
+.board.split .splitter{align-self:stretch;position:relative;display:flex;justify-content:center;align-items:flex-start;min-width:0}
+.board.split .splitter::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:1px;background:#d2d8e0}
+.board.split .splitter .grip{position:sticky;top:calc(50vh - 24px);width:6px;height:48px;border-radius:999px;background:#c4ccd6;box-shadow:0 0 0 3px #f6f7f9;z-index:2}
 
 /* サイドパネル（ボード／時刻表列／座席列）のスクロールバーを表示（細めスタイル） */
 /* サイドパネル（ボード／時刻表列／座席列）に細いスクロールバーを表示（6px・控えめ）。

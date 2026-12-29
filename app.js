@@ -264,18 +264,12 @@
         +`<div class="seat-col">${vs.map(v=>seatCell(v,origIdx(v))).join('')}</div>`;
       syncGridScroll();
     }else{
-      // 時間割と座席は「全く別の分割ビュー」。各列を見出し付きの独立パネルで包む。
-      // 車両ごとの行対応は維持（tt-col/seat-colは中身の器のまま＝alignRows/ドラッグ/矛盾ジャンプに影響なし）。
+      // 時間割と座席はスプリットビュー。中央のスプリッター(仕切りバー)で左右を分割。
+      // パネル枠は付けない。車両ごとの行対応は維持（alignRows/ドラッグ/矛盾ジャンプに影響なし）。
       b.className='board split';
-      b.innerHTML=
-        `<section class="pane pane-tt" aria-label="時間割ビュー">`
-        +`<header class="pane-head"><span class="pane-ttl">時間割</span><span class="pane-sub">出発・到着の時刻</span></header>`
-        +`<div class="tt-col">${vs.map(v=>ttCell(v,origIdx(v))).join('')}</div>`
-        +`</section>`
-        +`<section class="pane pane-seat" aria-label="座席ビュー">`
-        +`<header class="pane-head"><span class="pane-ttl">座席配置</span><span class="pane-sub">車内の割当</span></header>`
-        +`<div class="seat-col">${vs.map(v=>seatCell(v,origIdx(v))).join('')}</div>`
-        +`</section>`;
+      b.innerHTML=`<div class="tt-col">${vs.map(v=>ttCell(v,origIdx(v))).join('')}</div>`
+        +`<div class="splitter" role="separator" aria-orientation="vertical" aria-label="時間割と座席の分割"><span class="grip" aria-hidden="true"></span></div>`
+        +`<div class="seat-col">${vs.map(v=>seatCell(v,origIdx(v))).join('')}</div>`;
       b.scrollTop=sc;
       alignRows();
     }
