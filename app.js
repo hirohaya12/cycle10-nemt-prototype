@@ -423,10 +423,16 @@ import './data.js';
     return `<div class="cal"><div class="cal-hd">2026年11月</div><div class="cal-wk">${WK.map(w=>`<span>${w}</span>`).join('')}</div><div class="cal-g">${cells}</div></div>`;
   }
   const dateDrop=()=>`<span class="crumb-drop"><button class="crumb-mid" data-crumb-toggle>${crumbDate}${caret}</button><div class="crumb-menu cal-menu">${calHTML()}</div></span>`;
-  // ホーム：図1=ボード一覧(Trello風) / 図2=左パネル＋右エンプティ を .win[data-home] で切替
+  // ホームの見た目は .win[data-home] で切替。送迎データは各案で共通。
   const planDate=()=>String(F.DATE||'').replace(/^\d{4}\//,'').replace('（','(').replace('）',')'); // 2026/09/14（月）→09/14(月)
+  const homeVariant=()=>document.querySelector('.win').dataset.home;
+  let workspaceFilter='all';
+  const workspaceFilters=[['all','すべて'],['am','お迎え'],['pm','お送り']];
+  const hasWorkspacePlans=()=>crumbDate==='11/23(月)';
   function renderPlanList(){
-    if((document.querySelector('.win').dataset.home)==='panel') renderHomePanel(); else renderHomeBoard();
+    if(homeVariant()==='workspace')renderHomeWorkspace();
+    else if(homeVariant()==='panel')renderHomePanel();
+    else renderHomeBoard();
   }
   // 図1：Trello ボード一覧ふう（サブサイドバー＋ボード風カード）
   function renderHomeBoard(){
@@ -472,7 +478,63 @@ import './data.js';
       </div>
     </div>`;
   }
-  // 図2：左パネル（日付・出席者・アバター・プランカード）＋右エンプティステート
+  function workspacePlansHTML(){
+    if(!hasWorkspacePlans())return `<p class="workspace-empty">${crumbDate}の送迎プランはありません。</p>`;
+    const plans=F.PLANS.filter(p=>workspaceFilter==='all'||p.id===workspaceFilter);
+    return `<ul class="workspace-rows">${plans.map(p=>`<li>
+      <button type="button" class="workspace-row" data-plan="${p.id}">
+        <span class="workspace-row-icon ${p.id}" aria-hidden="true">${I('truck',18)}</span>
+        <span class="workspace-row-main"><strong>${p.nm}</strong><span class="workspace-row-meta"><span>${p.span}</span><span>送迎車両 ${F.vehicles.length}/${F.vehicles.length}</span><span>利用者 ${F.attending.length}/${F.attending.length}</span></span></span>
+        <span class="workspace-row-end"><span class="workspace-badge${p.pub==='公開済'?' published':''}">${p.pub}</span><span class="workspace-issue">未整合 <strong>${p.ng}</strong></span><span aria-hidden="true">${I('cr',16)}</span></span>
+      </button></li>`).join('')}</ul>`;
+  }
+  function renderHomeWorkspace(){
+    const valid=hasWorkspacePlans(), attendees=valid?F.attending:[];
+    const [,month,day,weekday]=crumbDate.match(/^(\d+)\/(\d+)\((.)\)$/);
+    const nav=[['workspace-top','home','ホーム'],['workspace-plans','route','送迎プラン'],['workspace-users','people','利用者']];
+    el('planlist').innerHTML=`<div class="workspace">
+      <nav class="workspace-nav" aria-label="送迎ワークスペース">
+        <span class="workspace-nav-title"><span class="hn-logo">G</span>gugenca</span>
+        ${nav.map(([id,icon,label],i)=>`<a class="hn-item${i===0?' on':''}" href="#${id}">${I(icon,18)}${label}</a>`).join('')}
+      </nav>
+      <div class="workspace-canvas">
+        <div class="workspace-content">
+          <header class="workspace-hero" id="workspace-top" tabindex="-1">
+            <div class="workspace-hero-copy">
+              <p>${Number(month)}月${Number(day)}日${weekday}曜日</p>
+              <h1>送迎ワークスペース</h1>
+              <p>お迎えとお送りのプランを確認できます。</p>
+            </div>
+            <svg class="workspace-art" viewBox="0 0 480 160" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+              <path fill="#97c54b" d="M115 0h365v160H48l32-63 65-10z"/>
+              <path fill="#83b339" d="M316 0h164v160H374l-46-47 37-56z"/>
+              <path fill="#c8e69b" d="M252 0l31 48-26 45-72 15-39-45 29-63z"/>
+              <path fill="none" stroke="#e0f2c1" stroke-width="2" d="M113-8l45 74-58 105m174-180l20 53-45 58 49 67m102-181l-19 53 52 52-20 79M73 101l82-35 139-22 87-3 99 24"/>
+              <path fill="none" stroke="#315118" stroke-width="2.5" stroke-dasharray="5 7" stroke-linecap="round" d="M152 120c30-40 64-15 102-47s68-23 102 2"/>
+              <circle cx="152" cy="120" r="5" fill="#f4fbe8" stroke="#315118" stroke-width="2"/>
+              <circle cx="356" cy="75" r="7" fill="#f4fbe8" stroke="#315118" stroke-width="2"/>
+            </svg>
+            <span class="workspace-hero-tag">${I('route',16)} 送迎プラン ${valid?F.PLANS.length:0}件</span>
+          </header>
+          <section class="workspace-section" id="workspace-plans" tabindex="-1" aria-labelledby="workspace-plans-heading">
+            <div class="workspace-section-head">
+              <h2 id="workspace-plans-heading">送迎プラン</h2>
+              <div class="workspace-filter" role="group" aria-label="送迎便の絞り込み">${workspaceFilters.map(([value,label])=>`<button type="button" data-workspace-filter="${value}" aria-pressed="${value===workspaceFilter}" aria-controls="workspace-plan-rows">${label}</button>`).join('')}</div>
+            </div>
+            <div id="workspace-plan-rows" aria-live="polite">${workspacePlansHTML()}</div>
+          </section>
+          <section class="workspace-section" id="workspace-users" tabindex="-1" aria-labelledby="workspace-users-heading">
+            <div class="workspace-section-head"><h2 id="workspace-users-heading">利用者</h2></div>
+            ${attendees.length?`<details class="workspace-attendees">
+              <summary><span class="workspace-row-icon" aria-hidden="true">${I('people',18)}</span><span class="workspace-row-main"><strong>出席者一覧</strong><span class="workspace-row-meta">${attendees.length}名</span></span><span class="workspace-disclosure">${caret}</span></summary>
+              <ul class="workspace-names">${attendees.map(p=>`<li>${p.nm}</li>`).join('')}</ul>
+            </details>`:`<p class="workspace-empty">${crumbDate}の出席者データはありません。</p>`}
+          </section>
+        </div>
+      </div>
+    </div>`;
+  }
+  // 従来の左パネル（日付・出席者・アバター・プランカード）＋右エンプティステート
   function renderHomePanel(){
     const host=el('planlist'); if(!host)return;
     const atts=F.attending, inits=atts.slice(0,4).map(p=>p.nm.trim().charAt(0)), more=Math.max(0,atts.length-4);
@@ -518,12 +580,16 @@ import './data.js';
       {attr:'mact',  label:'公開ボタン',opts:[['','既定'],['a','成功チップ'],['b','ブランド淡'],['c','アウトライン']], render:false},
       {attr:'sortui',label:'並び替えUI',opts:[['on','あり'],['off','なし']], def:'on'},
       {attr:'svbtn', label:'表示切替',  opts:[['','既定(埋込)'],['a','ヘッダー(ローカルナビ)'],['b','フローティング']], render:false},
-      {attr:'home',  label:'ホーム',   opts:[['','ボード(図1)'],['panel','パネル(図2)']], render:true},
+      {attr:'home',  label:'ホーム',   opts:[['','ボード(図1)'],['panel','左パネル'],['workspace','ワークスペース(図2)']], render:true},
       {attr:'ln',    label:'LN',      opts:[['','既定'],['a','ボタン'],['b','バッジ'],['c','CTA']], render:false},
       {attr:'pubdlg',label:'公開確認',opts:[['','既定(即時)'],['a','警告型'],['b','設定ポップ'],['c','ミニマル']], render:false},
     ];
     const box=document.createElement('div');box.className='dswitch';box.dataset.open='0';
-    const rows=GROUPS.map(g=>`<div class="dsw-g"><span class="dsw-l">${g.label}</span><div class="dsw-opts" data-g="${g.attr}">${g.opts.map(([v,l])=>`<button data-v="${v}" class="${v===(g.def||'')?'on':''}">${l}</button>`).join('')}</div></div>`).join('');
+    const rows=GROUPS.map(g=>`<div class="dsw-g"><span class="dsw-l">${g.label}</span><div class="dsw-opts" data-g="${g.attr}">${g.opts.map(([v,l])=>`<button data-v="${v}" class="${v===(g.def||'')?'on':''}" aria-pressed="${v===(g.def||'')}">${l}</button>`).join('')}</div></div>`).join('');
+    const markChoice=(opts,active)=>opts.querySelectorAll('[data-v]').forEach(b=>{
+      b.classList.toggle('on',b===active);
+      b.setAttribute('aria-pressed',String(b===active));
+    });
     box.innerHTML=`<button class="dsw-chip" title="デザイン案">案</button>
       <div class="dsw-panel"><div class="dsw-hd"><b>デザイン案</b><button class="dsw-min" title="最小化">–</button></div>
         <div class="dsw-body">${rows}</div>
@@ -535,7 +601,7 @@ import './data.js';
       const attr=opts.dataset.g, g=GROUPS.find(x=>x.attr===attr);
       opts.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
         const v=b.dataset.v; if(v)win.dataset[attr]=v; else delete win.dataset[attr];
-        opts.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));
+        markChoice(opts,b);
         if(g.render)renderAll();
         if(g.karte)renderKarte();   // カルテが開いていればレイアウトを即切替
       });
@@ -547,7 +613,7 @@ import './data.js';
       const opts=box.querySelector(`.dsw-opts[data-g="${g.attr}"]`);
       const btn=[...opts.querySelectorAll('[data-v]')].find(x=>x.dataset.v===v); if(!btn)return;
       if(v)win.dataset[g.attr]=v; else delete win.dataset[g.attr];
-      opts.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===btn));
+      markChoice(opts,btn);
       if(g.render)needRender=true;});
       if(needRender)renderAll(); renderKarte();};
     try{const saved=JSON.parse(localStorage.getItem(PREF)||'null'); if(saved)applyPref(saved);}catch(e){}
@@ -641,6 +707,13 @@ import './data.js';
 
   /* ---------- クリック（選択連動・提案反映・最適化・N1） ---------- */
   document.addEventListener('click',e=>{
+    const filter=e.target.closest('[data-workspace-filter]');
+    if(filter){
+      workspaceFilter=filter.dataset.workspaceFilter;
+      filter.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===filter)));
+      el('workspace-plan-rows').innerHTML=workspacePlansHTML();
+      return;
+    }
     // 送迎プラン一覧：カード→詳細を開く／戻る矢印→一覧へ戻る
     const pcard=e.target.closest('[data-plan]');
     if(pcard){openPlan(pcard.dataset.plan);return;}
@@ -688,7 +761,10 @@ import './data.js';
     if(e.target.closest('#btn-redo')){histRedo();return;}
     // #13 検索候補 → 当該車両／利用者にフォーカス
     const go=e.target.closest('[data-go]');
-    if(go){focusVehicle(go.dataset.go,go.dataset.no);el('searchInput').value='';closeSearch(true);return;}
+    if(go){
+      if(screen==='list'&&homeVariant()==='workspace')openPlan(plan);
+      focusVehicle(go.dataset.go,go.dataset.no);el('searchInput').value='';closeSearch(true);return;
+    }
     // ボードの並び替え：出発順⇄号車順（ドロップダウン選択→再描画でメニューを閉じる）
     const so=e.target.closest('[data-sort]');
     if(so){sortMode=so.dataset.sort; renderStats(); renderBoard(); return;}
@@ -1162,7 +1238,8 @@ import './data.js';
     si.addEventListener('input',()=>{const q=si.value.trim();
       if(!q){sp.innerHTML='';sp.classList.remove('on');return;}
       const res=[];
-      F.vehicles.forEach(v=>{
+      const vehicles=screen==='list'&&homeVariant()==='workspace'&&!hasWorkspacePlans()?[]:F.vehicles;
+      vehicles.forEach(v=>{
         if(vname(v).includes(q)||v.v.includes(q))res.push({t:'車両',l:vname(v),s:v.v,v:v.v});
         [['運転手',v.drv],['添乗員',v.att]].forEach(([role,c])=>{if(c&&c!=='—'&&c!=='当日決定'&&c.includes(q))res.push({t:role,l:c,s:v.v,v:v.v});});
         v.people.forEach(p=>{if(p.nm.includes(q)||(p.kana&&p.kana.includes(q)))res.push({t:'利用者',l:p.nm,s:v.v,v:v.v,no:p.no});});
