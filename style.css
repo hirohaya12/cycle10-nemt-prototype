@@ -384,7 +384,8 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .tt-row.depot .nm{color:var(--text-muted);font-size:var(--fs-body)}
 /* 乗客行：番号(枠なし・車両色・W6) + 白カード */
 .tt-row.pass{display:flex;align-items:center;gap:0;position:relative;cursor:grab}
-.tt-no{width:26px;height:26px;flex:none;display:grid;place-items:center;background:none;color:var(--nofg,#5b616e);font-size:var(--fs-body);font-weight:var(--fw-em);font-family:var(--font-sans);font-variant-numeric:tabular-nums}
+/* 番号は車両ごとの色分けをやめ、単一色に統一（リストアイテムがバラバラに見えないように） */
+.tt-no{width:26px;height:26px;flex:none;display:grid;place-items:center;background:none;color:#5b616e;font-size:var(--fs-body);font-weight:var(--fw-em);font-family:var(--font-sans);font-variant-numeric:tabular-nums}
 /* 行の面・枠は無し（フラット）。ホバー/選択時だけ枠・面が立つ */
 .tt-card{flex:1 0 0;min-width:0;display:flex;align-items:center;gap:var(--sp-12);height:44px;padding:var(--sp-4) 0 var(--sp-4) var(--sp-8);background:none;border:1px solid transparent;border-radius:var(--r-xs)}
 /* ホバー／ペイン連動＝控えめ（薄い紫枠＋ごく淡いリング・面なし） */
@@ -460,7 +461,7 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .seat.pass.hl:not(.sel){border-color:#c6c0ef;box-shadow:0 0 0 2px rgba(121,80,191,.08)}
 .seat.pass.sel{border-color:var(--brand);background:var(--brand-tint);box-shadow:0 0 0 3px rgba(121,80,191,.30)}
 .seat.pass.bad{background:#fff9ed;border-color:#e3b75c}
-.seat .sn{position:absolute;top:4px;left:5.5px;font-size:var(--fs-micro);font-weight:var(--fw-num);font-family:var(--font-w6);color:var(--nofg,#677a95);font-variant-numeric:tabular-nums}
+.seat .sn{position:absolute;top:4px;left:5.5px;font-size:var(--fs-micro);font-weight:var(--fw-num);font-family:var(--font-w6);color:#677a95;font-variant-numeric:tabular-nums}
 .seat .pref-ic{position:absolute;top:5px;right:6px;color:var(--text-muted);display:inline-flex}
 .seat .pref-ic svg{width:12px;height:12px}
 .seat-ease{position:absolute;top:calc(100% + 6px);left:0;z-index:28;white-space:nowrap;background:var(--n-900);color:#fff;font-size:var(--fs-body);font-weight:var(--fw-semibold);padding:var(--sp-4) var(--sp-8);border-radius:var(--r-sm);display:inline-flex;align-items:center;gap:var(--sp-4);opacity:0;visibility:hidden;transform:translateY(-3px);transition:.12s;box-shadow:0 6px 18px rgba(20,25,40,.22)}
