@@ -460,6 +460,8 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .seat.pass.wide{grid-column:span 2}
 /* 空席＝破線枠#dce3ed 1.333px（Figma 1191-20815） */
 .seat.pass.emptyseat{background:none;border:1.5px dashed var(--line);align-items:center;justify-content:center;color:var(--text-faint)}
+.empty-wheel-symbol .board-icon{width:16px;height:16px}
+.empty-wheel-symbol img{width:10.5435px;height:13.0001px;translate:.56px -.67px}
 .seat.pass.hl:not(.sel){border-color:#c6c0ef;box-shadow:0 0 0 2px rgba(121,80,191,.08)}
 .seat.pass.sel{border-color:var(--brand);background:var(--brand-tint);box-shadow:0 0 0 3px rgba(121,80,191,.30)}
 .seat.pass.bad{background:#fff9ed;border-color:#e3b75c}

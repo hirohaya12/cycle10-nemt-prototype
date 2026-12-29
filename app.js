@@ -12,7 +12,7 @@ import './data.js';
     driver:['a13695915af9d80b',13], read:['7eb07cac4409cb50',10], aide:['22682541e5fb2db3',13],
     seatAide:['bff863197b90e95b',16], seatDriver:['c9b7f8a088cad399',16],
     seatWalker:['449c54b018844f3c',16], seatWheel:['5b8589afd19fbfe0',16], countWheel:['f80079d33ceb1990',12],
-    countWalker:['664be92b8ff6078a',12],
+    countWalker:['664be92b8ff6078a',12], emptyWheel:['821a49c99e0e7e77',10.5435,13.0001],
     list:['cde076e9df887c0b',14], grid:['d38ca3ea8600bff6',14]
   };
   const headerAssets={
@@ -20,8 +20,11 @@ import './data.js';
     search:['ad74d2d9924da369',18,'search'], undo:['a01e0dc8f1147951',16,'undo'],
     redo:['f5d338f3a4d44307',16,'redo'], published:['c7cd0d8ca84dc58e',14,'check']
   };
-  const assetIcon=(folder,[file,size,fallback])=>`<span class="board-icon" aria-hidden="true"><img src="./assets/${folder}/${file}.svg" width="${size}" height="${size}" alt="">${I(fallback,size)}</span>`;
-  const boardIcon=(name,fallback)=>assetIcon('dispatch-board',[...boardAssets[name],fallback]);
+  const assetIcon=(folder,[file,width,fallback,height=width])=>`<span class="board-icon" aria-hidden="true"><img src="./assets/${folder}/${file}.svg" width="${width}" height="${height}" alt="">${I(fallback,width)}</span>`;
+  const boardIcon=(name,fallback)=>{
+    const [file,width,height]=boardAssets[name];
+    return assetIcon('dispatch-board',[file,width,fallback,height]);
+  };
   const headerIcon=name=>assetIcon('dispatch-header',headerAssets[name]);
   document.addEventListener('error',({target})=>{
     if(target instanceof HTMLImageElement&&target.matches('.board-icon img'))target.parentElement.classList.add('icon-fallback');
@@ -181,7 +184,7 @@ import './data.js';
       // 乗りやすさ（席位置ごと）＝空席にも提案を出す
       const lab=s.wheel?'車椅子':(F.EASE[s.ease]||'普通');   // 車椅子席=車椅子、他はEASE語彙
       const easeTipFor=on=>on?`<span class="seat-ease e${s.ease}">席の乗りやすさ：${lab}</span>`:'';
-      if(!p)return `<div class="seat pass emptyseat${wide}" data-seat="${veh.v}/${s.id}">${s.wheel?`<span class="snm">${I('wheel')}車椅子席</span>`:''}${easeTipFor(true)}</div>`;
+      if(!p)return `<div class="seat pass emptyseat${wide}" data-seat="${veh.v}/${s.id}">${s.wheel?`<span class="empty-wheel-symbol" role="img" aria-label="空いている車椅子席">${boardIcon('emptyWheel','wheel')}</span>`:''}${easeTipFor(true)}</div>`;
       const bad=F.seatBad(veh,s.id);
       // 車椅子/歩行器アイコンは右上
       const prefIc=p.pref?`<span class="pref-ic" role="img" aria-label="${p.pref==='wheel'?'車椅子':'歩行器'}">${boardIcon(p.pref==='wheel'?'seatWheel':'seatWalker',p.pref)}</span>`:'';
