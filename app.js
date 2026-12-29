@@ -12,8 +12,7 @@ import './data.js';
     driver:['a13695915af9d80b',13], read:['7eb07cac4409cb50',10], aide:['22682541e5fb2db3',13],
     seatAide:['bff863197b90e95b',16], seatDriver:['c9b7f8a088cad399',16],
     seatWalker:['449c54b018844f3c',16], seatWheel:['5b8589afd19fbfe0',16], countWheel:['f80079d33ceb1990',12],
-    countWalker:['664be92b8ff6078a',12], gridDriver:['c54ea2b913c3f361',14], gridWalker:['6c2a1cf5ccbe51a3',16],
-    gridStore:['7337c2c0f67cd16c',13], gridCountWheel:['808c52eafba2f51d',11], gridCountWalker:['14d895b4133c494f',11],
+    countWalker:['664be92b8ff6078a',12],
     list:['cde076e9df887c0b',14], grid:['d38ca3ea8600bff6',14]
   };
   const headerAssets={
@@ -171,13 +170,12 @@ import './data.js';
   /* ---------- 座席グリッド（2ペイン・グリッドビュー共通） ---------- */
   function seatCellsHTML(veh){
     const seats=F.seatsOf(veh);
-    const grid=seatView==='grid';
     const orderNo=no=>veh.people.findIndex(p=>p.no===no)+1;
     return seats.map(s=>{
       if(s.empty)return `<div class="seat empty"></div>`;
-      if(s.crew)return `<div class="seat crew ${s.crew==='att'?'attendant':'driver'}">${s.crew==='att'?boardIcon('seatAide','person'):boardIcon(grid?'gridDriver':'seatDriver','steer')}<span class="role">${s.crew==='drv'?'運転手':'添乗員'}</span></div>`;
+      if(s.crew)return `<div class="seat crew ${s.crew==='att'?'attendant':'driver'}">${s.crew==='att'?boardIcon('seatAide','person'):boardIcon('seatDriver','steer')}<span class="role">${s.crew==='drv'?'運転手':'添乗員'}</span></div>`;
       // 予備(flex)は自動割当対象外（passSeatsで除外）だが、空席としてドラッグ移動可（下の通常描画＝data-seat付き）
-      if(s.walker)return `<div class="seat store">${boardIcon(grid?'gridStore':'seatWalker','walker')}<span class="role">歩行器収納</span></div>`;
+      if(s.walker)return `<div class="seat store">${boardIcon('seatWalker','walker')}<span class="role">歩行器収納</span></div>`;
       const wide=s.wheel?' wide wheelseat':'';
       const no=veh.seat[s.id], p=no&&veh.people.find(x=>x.no===no);
       // 乗りやすさ（席位置ごと）＝空席にも提案を出す
@@ -186,7 +184,7 @@ import './data.js';
       if(!p)return `<div class="seat pass emptyseat${wide}" data-seat="${veh.v}/${s.id}">${s.wheel?`<span class="snm">${I('wheel')}車椅子席</span>`:''}${easeTipFor(true)}</div>`;
       const bad=F.seatBad(veh,s.id);
       // 車椅子/歩行器アイコンは右上
-      const prefIc=p.pref?`<span class="pref-ic" role="img" aria-label="${p.pref==='wheel'?'車椅子':'歩行器'}">${boardIcon(p.pref==='wheel'?'seatWheel':grid?'gridWalker':'seatWalker',p.pref)}</span>`:'';
+      const prefIc=p.pref?`<span class="pref-ic" role="img" aria-label="${p.pref==='wheel'?'車椅子':'歩行器'}">${boardIcon(p.pref==='wheel'?'seatWheel':'seatWalker',p.pref)}</span>`:'';
       const pop=bad?seatPop(veh,s.id):'';
       const easeTip=easeTipFor(!bad);
       return `<div class="seat pass${wide}${bad?' bad haspop':''}" draggable="true" data-seat="${veh.v}/${s.id}" data-k="${veh.v}/${p.no}">
@@ -205,8 +203,8 @@ import './data.js';
     const wCap=seats.filter(s=>s.wheel).length, wUse=veh.people.filter(p=>p.pref==='wheel').length;
     const sCap=seats.filter(s=>s.walker).length, sUse=Math.min(sCap,veh.people.filter(p=>p.pref==='walker').length);
     const ss=[];
-    if(wCap)ss.push(`<span class="ss" title="車椅子スペース 使用/キャパ">${boardIcon(seatView==='grid'?'gridCountWheel':'countWheel','wheel')}${wUse}/${wCap}</span>`);
-    if(sCap)ss.push(`<span class="ss" title="歩行器収納 使用/キャパ">${boardIcon(seatView==='grid'?'gridCountWalker':'countWalker','walker')}${sUse}/${sCap}</span>`);
+    if(wCap)ss.push(`<span class="ss" title="車椅子スペース 使用/キャパ">${boardIcon('countWheel','wheel')}${wUse}/${wCap}</span>`);
+    if(sCap)ss.push(`<span class="ss" title="歩行器収納 使用/キャパ">${boardIcon('countWalker','walker')}${sUse}/${sCap}</span>`);
     const seatStats=ss.length?`<span class="seat-stats">${ss.join('')}</span>`:'';
     const cells=seatCellsHTML(veh);
     const c=vp(idx), col=collapsed.has(veh.v)?' collapsed':'';
@@ -287,7 +285,7 @@ import './data.js';
       // ⑦ グリッド：左=時刻表1列 / 右=座席vanを2列グリッド。左右別スクロールを比率同期（同じ車両を表示）
       b.className='board gridmode';
       b.innerHTML=`<div class="tt-col">${vs.map(v=>ttCell(v,origIdx(v))).join('')}</div>`
-        +`<div class="seat-col">${vs.map(v=>seatCell(v,origIdx(v))).join('')}</div>`;
+        +`<div class="seat-col"><div class="seat-deck">${vs.map(v=>seatCell(v,origIdx(v))).join('')}</div></div>`;
       syncGridScroll();
     }else{
       // 時間割と座席のペアを同じ行に置き、狭い画面では車両ごとに縦に並べる。

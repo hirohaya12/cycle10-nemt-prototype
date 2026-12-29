@@ -268,7 +268,7 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 /* カード間・パネル境界は MD3風の灰色ギャップ8px（Figma 1193-29340 / 1191-19565）。地色=chrome */
 /* Figma 45:10214 — 白い時間割と、区切り線のある座席ペイン */
 .mainview{container-type:inline-size}
-.board{--timetable-width:min(498px,50%);flex:1;min-height:0;overflow:auto;display:grid;align-content:start;background:var(--n-50)}
+.board{--timetable-width:min(498px,50%);--seat-card-width:339px;--seat-pane-inset:clamp(16px,4.45cqi,48px);flex:1;min-height:0;overflow:auto;display:grid;align-content:start;background:var(--n-50)}
 .route-pair,.board.gridmode{display:grid;grid-template-columns:var(--timetable-width) minmax(0,1fr);min-width:0}
 .route-pair>.cell.left{margin-bottom:var(--sp-8)}
 .route-pair>.cell.right,.board.gridmode .seat-col{border-inline-start:1px solid var(--plan-divider)}
@@ -278,7 +278,9 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .board.gridmode .tt-col,.board.gridmode .seat-col{position:relative;min-width:0;overflow:auto}
 .board.gridmode .tt-col{display:flex;flex-direction:column;gap:var(--sp-8);background:var(--n-100)}
 .board.gridmode .tt-col>.cell{flex:none}
-.board.gridmode .seat-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(276px,100%),276px));justify-content:start;align-content:start;gap:var(--sp-24);padding:52px clamp(16px,4.45cqi,64px) var(--sp-16)}
+.board.gridmode .seat-col{padding-inline:var(--seat-pane-inset)}
+/* Figma 138:23452: two full-size maps, with a single column when space is limited. */
+.seat-deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:var(--sp-8) var(--sp-24);max-width:calc(2 * var(--seat-card-width) + var(--sp-24))}
 
 /* サイドパネル（ボード／時刻表列／座席列）のスクロールバーを表示（細めスタイル） */
 /* サイドパネル（ボード／時刻表列／座席列）に細いスクロールバーを表示（6px・控えめ）。
@@ -435,6 +437,7 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 #cnav .cnav:hover{border-color:#d0d3d8}
 #cnav .cnav:active{transform:translateX(-50%) translateY(1px)}
 .seat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(88px,auto);gap:var(--sp-8);width:100%}
+.gridmode .seat-grid{grid-auto-rows:minmax(86px,auto)}
 .seat{min-width:0;min-height:60px;border-radius:var(--r-xs);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--sp-12) var(--sp-4);position:relative}
 .seat.empty{background:transparent}
 /* クルー席＝白地・ラベル12px。添乗員のみ枠線あり/運転手は枠なし（Figma 1191-20785:枠あり / 20792:枠なし） */
@@ -447,7 +450,7 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .seat.store{background:none;border:0;align-items:center;justify-content:center;gap:var(--sp-4);color:var(--text-sub)}
 .seat.store svg{width:13px;height:13px}.seat.store .role{font-size:var(--fs-micro);color:var(--text-sub);text-align:center}
 /* 乗客席＝白地・実線枠#cfd6e0 1.333px・角丸4（Figma 1191-20799） */
-.seat.pass{background:#fff;border:1.5px solid var(--line);cursor:grab}
+.seat.pass{background:#fff;border:1.5px solid var(--line);padding-block:var(--sp-20);cursor:grab}
 .seat.pass:hover:not(.sel){border-color:#c6c0ef;box-shadow:0 0 0 2px rgba(121,80,191,.08)}
 .seat.pass.wide{grid-column:span 2}
 /* 空席＝破線枠#dce3ed 1.333px（Figma 1191-20815） */
@@ -1099,25 +1102,25 @@ body.dragging .seat-ease{opacity:0!important;visibility:hidden!important}
 .board .tt-h{color:var(--text-sub)}
 .board .tt-u{color:var(--text-muted)}
 .board .cell.left.collapsed,.board .cell.right.collapsed{padding-bottom:var(--sp-12)}
-.board .cell.right{padding:var(--sp-16) clamp(16px,4.45cqi,64px) var(--sp-8)}
-.board.gridmode .cell.right{padding-inline:0}
-.board .seat-head,.board .seat-wrap{width:min(339px,100%)}
-.board .seat-head{flex-wrap:wrap}
+.board .cell.right{padding:var(--sp-16) var(--seat-pane-inset) 0}
+.board.gridmode .cell.right{padding:var(--sp-24) 0 0}
+.board .seat-head,.board .seat-wrap{width:min(var(--seat-card-width),100%)}
+.board .seat-head{min-height:0;flex-wrap:wrap}
+.board .seat-head .vnobadge{font-family:'Hiragino Sans:W4',var(--font-sans)}
+.board .seat .sn{font-family:'Hiragino Sans:W6',var(--font-w6)}
 .board .seat .role{overflow-wrap:anywhere;text-align:center}
 .board .seat.attendant .role,.board .seat .snm{font:600 14px/24px 'Hiragino Sans:W6',var(--font-w6);color:var(--text-strong)}
 .board .seat.driver .role,.board .seat.store .role,.board .seat-stats{font:400 12px/16px 'Hiragino Sans:W4',var(--font-sans);letter-spacing:.01em;color:var(--text-muted)}
 .board .crew{position:relative}
 .board .crew::before{content:"";position:absolute;inset:-5px 0}
 
+.win[data-screen="detail"][data-seatview="grid"] .tb-svt{position:static;grid-area:1/1;justify-content:flex-end;padding:var(--sp-8) var(--sp-16);background:var(--n-50)}
 @container (max-width: 1090px){
-  .win[data-screen="detail"] .tb-svt{position:static;align-self:flex-end;padding:var(--sp-8) var(--sp-16);background:var(--n-50)}
-  .win[data-screen="detail"] .mainview .tb-svt{align-self:stretch;justify-content:flex-end}
-  .mainview:has(.detailpanel) .tb-svt{grid-area:1/1}
-  .board.gridmode .seat-col{padding-block-start:0}
+  .win[data-screen="detail"] .tb-svt{position:static;grid-area:1/1;justify-content:flex-end;padding:var(--sp-8) var(--sp-16);background:var(--n-50)}
 }
 @container (max-width: 740px){
-  .board{--timetable-width:54%}
-  .board .cell.left,.board .cell.right{padding-inline:var(--sp-16)}
+  .board{--timetable-width:54%;--seat-pane-inset:var(--sp-16)}
+  .board .cell.left{padding-inline:var(--sp-16)}
   .board .seat-head .nm{white-space:normal;text-overflow:clip}
 }
 @container (max-width: 560px){
