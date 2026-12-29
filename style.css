@@ -278,7 +278,7 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .board.gridmode .tt-col,.board.gridmode .seat-col{position:relative;min-width:0;overflow:auto}
 .board.gridmode .tt-col{display:flex;flex-direction:column;gap:var(--sp-8);background:var(--n-100)}
 .board.gridmode .tt-col>.cell{flex:none}
-.board.gridmode .seat-col{padding-inline:var(--seat-pane-inset)}
+.board.gridmode .seat-col{padding-inline:var(--seat-pane-inset) min(212px,27%)}
 /* Figma 138:23452: two full-size maps, with a single column when space is limited. */
 .seat-deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:var(--sp-8) var(--sp-24);max-width:calc(2 * var(--seat-card-width) + var(--sp-24))}
 
@@ -1114,14 +1114,16 @@ body.dragging .seat-ease{opacity:0!important;visibility:hidden!important}
 .board .crew{position:relative}
 .board .crew::before{content:"";position:absolute;inset:-5px 0}
 
-.win[data-screen="detail"][data-seatview="grid"] .tb-svt{position:static;grid-area:1/1;justify-content:flex-end;padding:var(--sp-8) var(--sp-16);background:var(--n-50)}
 @container (max-width: 1090px){
-  .win[data-screen="detail"] .tb-svt{position:static;grid-area:1/1;justify-content:flex-end;padding:var(--sp-8) var(--sp-16);background:var(--n-50)}
+  .win[data-screen="detail"][data-seatview="van"] .tb-svt{position:static;grid-area:1/1;justify-content:flex-end;padding:var(--sp-8) var(--sp-16);background:var(--n-50)}
 }
 @container (max-width: 740px){
   .board{--timetable-width:54%;--seat-pane-inset:var(--sp-16)}
   .board .cell.left{padding-inline:var(--sp-16)}
   .board .seat-head .nm{white-space:normal;text-overflow:clip}
+  .win[data-screen="detail"][data-seatview="grid"] .tb-svt{top:0;right:var(--sp-8)}
+  .board.gridmode .seat-col{padding-inline:var(--seat-pane-inset)}
+  .board.gridmode .seat-deck>.cell:first-child{padding-block-start:calc(var(--sp-24) + var(--sp-16))}
 }
 @container (max-width: 560px){
   .route-pair,.board.gridmode{grid-template-columns:minmax(0,1fr)}
@@ -1129,6 +1131,7 @@ body.dragging .seat-ease{opacity:0!important;visibility:hidden!important}
   .route-pair>.cell.right,.board.gridmode .seat-col{border-inline-start:0;border-top:1px solid var(--plan-divider)}
   .board.split{background:var(--n-50)}
   .board.gridmode{grid-template-rows:1fr 1fr}
+  .board.gridmode .seat-deck>.cell:first-child{padding-block-start:var(--sp-24)}
 }
 @media (max-width: 940px){
   .win[data-screen="detail"] .topbar{flex-wrap:wrap;padding:var(--sp-8)}
