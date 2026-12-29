@@ -9,7 +9,7 @@ import './data.js';
     info:['38111622795ffb33',16], driverOpen:['69e010b2a2c714ee',16], aideOpen:['ca71a9d8c1bc71a0',16],
     depot:['a9c96dbbacbc1142',16], scheduleWalker:['18ddc93eae13c896',15], scheduleWheel:['9d98bd91e4bf05e3',15],
     driver:['a13695915af9d80b',13], read:['7eb07cac4409cb50',10], aide:['22682541e5fb2db3',13],
-    seatAide:['bdf213b4f808cf4e',12], seatDriver:['c9b7f8a088cad399',16],
+    seatAide:['bff863197b90e95b',16], seatDriver:['c9b7f8a088cad399',16],
     seatWalker:['449c54b018844f3c',16], seatWheel:['5b8589afd19fbfe0',16], countWheel:['170f9f0ffc5b177a',12],
     countWalker:['bfe05576f1baea50',12], gridDriver:['c54ea2b913c3f361',14], gridWalker:['6c2a1cf5ccbe51a3',16],
     gridStore:['7337c2c0f67cd16c',13], gridCountWheel:['808c52eafba2f51d',11], gridCountWalker:['14d895b4133c494f',11]
