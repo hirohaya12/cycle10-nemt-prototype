@@ -401,10 +401,10 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .tt-tm{margin-left:auto;display:inline-flex;align-items:flex-end;gap:var(--sp-4);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
 .tt-tm .tt-h{font-size:var(--fs-body);color:var(--text-strong);line-height:1.2}
 .tt-tm .tt-u{font-size:var(--fs-micro);color:var(--text-sub);line-height:1.2}
-.tt-kebab{position:absolute;top:50%;right:7px;transform:translateY(-50%);width:17px;height:21px;border-radius:var(--r-sm);display:grid;place-items:center;color:var(--text-muted);opacity:0;cursor:pointer;border:1px solid transparent;background:#fff}
+.tt-kebab{position:absolute;top:50%;right:7px;transform:translateY(-50%);width:17px;height:21px;padding:0;border-radius:var(--r-sm);display:grid;place-items:center;color:var(--text-muted);opacity:0;cursor:pointer;border:1px solid transparent;background:#fff}
 .tt-kebab svg{width:15px;height:15px}
 .tt-kebab:hover{background:var(--brand-tint2);color:var(--brand)}
-.tt-row.pass:hover .tt-kebab{opacity:1}
+.tt-row.pass:hover .tt-kebab,.tt-kebab:focus-visible{opacity:1}
 .tt-row.raised .tt-kebab{opacity:1}
 
 /* 座席ブロック */
@@ -556,12 +556,15 @@ body.dragging .seat-ease{opacity:0!important;visibility:hidden!important}
 
 /* ===== Trello風 二層メニュー ===== */
 .scrim{position:fixed;inset:0;background:rgba(23,27,38,.42);z-index:50}
-/* ケバブ展開時は番号を含めたカード全体を持ち上げる */
-.tt-row.focus{z-index:60}
-.tt-row.focus .tt-card{background:#fff;box-shadow:0 10px 30px rgba(20,25,40,.25)}
+/* 操作メニューが開いている間は、対象行だけを暗幕から抜く。 */
+.scrim--row{background:none;overflow:hidden}
+.scrim--row::before{content:"";position:absolute;top:var(--spot-top);left:var(--spot-left);width:var(--spot-width);height:var(--spot-height);border-radius:var(--r-xs);box-shadow:0 0 0 200vmax rgba(23,27,38,.42);pointer-events:none}
+.board .tt-row.focus .tt-card{background:#fff;border-color:var(--line);box-shadow:none;padding-inline-end:28px}
 .menu{position:fixed;z-index:61;width:234px;background:#fff;border-radius:var(--r-md);box-shadow:var(--elev-3);padding:var(--sp-8);animation:mpop .12s ease}
+.scrim--row ~ :is(.menu,.menu2){animation:none}
 @keyframes mpop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .menu .mi{display:flex;align-items:center;gap:var(--sp-8);padding:var(--sp-8);border-radius:var(--r-sm);font-size:var(--fs-body);color:var(--text-strong);cursor:pointer}
+.menu button.mi{width:100%;min-height:44px;border:0;background:transparent;font-family:inherit;font-size:14px;text-align:start}
 .menu .mi:hover{background:var(--hover-brand)}
 .menu .mi svg{width:16px;height:16px;color:var(--text-muted)}
 .menu .mi.danger{color:var(--danger)}.menu .mi.danger svg{color:var(--danger)}

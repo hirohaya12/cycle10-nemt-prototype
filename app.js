@@ -132,7 +132,7 @@ import './data.js';
           <span class="tt-nm">${p.nm}</span>${pref}${flag}
           ${tm(T.rows[i],'着')}
         </button>
-        <span class="tt-kebab" data-kebab="${veh.v}/${p.no}">${I('more')}</span>
+        <button type="button" class="tt-kebab" data-kebab="${veh.v}/${p.no}" aria-label="${p.nm}の操作" aria-haspopup="dialog" aria-expanded="false">${I('more')}</button>
         ${pop}
       </div>`;}).join('');
     const c=vp(idx), col=collapsed.has(veh.v)?' collapsed':'';
@@ -874,10 +874,19 @@ import './data.js';
   }
 
   /* ===== Trello風 二層メニュー＋マスク ===== */
+  let rowMenuTrigger=null;
   function closeMenus(){
     document.querySelectorAll('.scrim,.menu,.menu2,.dbmodal,.crewpop,.pubpop').forEach(x=>x.remove());
     document.querySelectorAll('.tt-row.focus').forEach(x=>x.classList.remove('focus','raised'));
+    if(rowMenuTrigger){
+      const trigger=rowMenuTrigger;
+      rowMenuTrigger=null;
+      trigger.setAttribute('aria-expanded','false');
+      if(trigger.isConnected)trigger.focus({preventScroll:true});
+    }
   }
+  window.addEventListener('resize',()=>{if(rowMenuTrigger)closeMenus();});
+  el('board').addEventListener('scroll',()=>{if(rowMenuTrigger)closeMenus();},true);
   /* ---------- クルー（運転手／添乗員）指定ポップオーバー ---------- */
   function openCrewPick(elem,role,veh){
     closeMenus();
@@ -920,18 +929,41 @@ import './data.js';
   function openMenu(kbEl,key){
     closeMenus();
     const row=kbEl.closest('.tt-row'); const r=kbEl.getBoundingClientRect();
-    const scrim=document.createElement('div');scrim.className='scrim';scrim.onclick=closeMenus;document.body.appendChild(scrim);
+    const bounds=row.getBoundingClientRect(), boardBounds=el('board').getBoundingClientRect();
+    const top=Math.max(bounds.top,boardBounds.top);
+    const bottom=Math.min(bounds.bottom,boardBounds.bottom);
+    const scrim=document.createElement('div');scrim.className='scrim scrim--row';scrim.onclick=closeMenus;
+    scrim.style.setProperty('--spot-top',`${top}px`);
+    scrim.style.setProperty('--spot-left',`${bounds.left}px`);
+    scrim.style.setProperty('--spot-width',`${bounds.width}px`);
+    scrim.style.setProperty('--spot-height',`${Math.max(0,bottom-top)}px`);
+    document.body.appendChild(scrim);
+    rowMenuTrigger=kbEl;
+    kbEl.setAttribute('aria-expanded','true');
     row.classList.add('focus','raised');
     const[vn,no]=key.split('/'),veh=vehOf(vn),p=veh.people.find(x=>x.no===no);
     const m=document.createElement('div');m.className='menu';
+    m.setAttribute('role','dialog');
+    m.setAttribute('aria-modal','true');
+    m.setAttribute('aria-label',`${p.nm}の操作`);
     m.style.top=Math.max(8,Math.min(r.bottom+6,window.innerHeight-280))+'px';
     m.style.left=Math.max(8,Math.min(r.right-234,window.innerWidth-244))+'px';
     m.innerHTML=`
-      <div class="mi" data-act="move">${I('truck')}他車両に移動</div>
-      <div class="mi" data-act="db">${I('db')}データベースを見る</div>
-      <div class="mi" data-act="ng">${I('person')}同乗NGペアがいる</div>
-      <div class="mi danger" data-act="absent">${I('x')}欠席にする</div>`;
+      <button type="button" class="mi" data-act="move">${I('truck')}他車両に移動</button>
+      <button type="button" class="mi" data-act="db">${I('db')}データベースを見る</button>
+      <button type="button" class="mi" data-act="ng">${I('person')}同乗NGペアがいる</button>
+      <button type="button" class="mi danger" data-act="absent">${I('x')}欠席にする</button>`;
     document.body.appendChild(m);
+    const items=m.querySelectorAll('.mi');
+    items[0].focus({preventScroll:true});
+    m.addEventListener('keydown',e=>{
+      if(e.key!=='Tab')return;
+      const first=items[0],last=items[items.length-1];
+      if(e.target===(e.shiftKey?first:last)){
+        e.preventDefault();
+        (e.shiftKey?last:first).focus();
+      }
+    });
     m.querySelectorAll('.mi').forEach(mi=>mi.onclick=ev=>{ev.stopPropagation();
       const a=mi.dataset.act;
       if(a==='move')level2Move(m,veh,p);
@@ -956,7 +988,11 @@ import './data.js';
     p2.innerHTML=`<div class="hd">${back}${title}<span class="x" data-x>${I('x')}</span></div><div class="bd">${bodyHTML}</div>`;
     document.body.appendChild(p2);
     p2.querySelector('[data-x]').onclick=closeMenus;
-    if(isMenu)p2.querySelector('[data-bk]').onclick=()=>{p2.remove();anchor.style.display='';};
+    if(isMenu){
+      p2.tabIndex=-1;
+      (p2.querySelector('input')||p2).focus({preventScroll:true});
+      p2.querySelector('[data-bk]').onclick=()=>{p2.remove();anchor.style.display='';anchor.querySelector('.mi')?.focus();};
+    }
     return p2;
   }
   // 他車両へ移動する車両ピッカー（他車両移動・NG解消で共通利用）
