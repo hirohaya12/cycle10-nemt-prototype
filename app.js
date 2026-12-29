@@ -127,7 +127,7 @@ import './data.js';
       const pop=bad?ttPop(veh,p,ng):'';   // #1 矛盾をホバー→解消ポップオーバー
       // 順番も含めて、時間割の行全体を選択・ドラッグの対象にする。
       return `<div class="tt-row pass${bad?' ng haspop':''}" draggable="true" data-k="${veh.v}/${p.no}" data-s="${veh.v}/${p.no}">
-        <button type="button" class="tt-card" aria-pressed="false">
+        <button type="button" class="tt-card">
           <span class="tt-no">${i+1}</span>
           <span class="tt-nm">${p.nm}</span>${pref}${flag}
           ${tm(T.rows[i],'着')}
@@ -712,20 +712,48 @@ import './data.js';
     if(e.target.closest('[data-done]')){toast('変更がないため、公開は不要です');return;}
     const kb=e.target.closest('[data-kebab]');
     if(kb){openMenu(kb,kb.dataset.kebab);return;}
-    // 選択連動（ケバブなどの別操作を除く）
-    const k=e.target.closest('.board [data-k]');
-    if(k&&!e.target.closest('[data-kebab],.shandle,.seatpop')){
-      selectPassenger(k.classList.contains('sel')?null:k.dataset.k);
-    }
   });
 
-  function selectPassenger(key){
+  function highlightPassenger(key){
     el('board').querySelectorAll('[data-k]').forEach(item=>{
-      const selected=item.dataset.k===key;
-      item.classList.toggle('sel',selected);
-      item.querySelector('.tt-card')?.setAttribute('aria-pressed',String(selected));
+      item.classList.toggle('sel',item.dataset.k===key);
     });
   }
+
+  // 時間割と座席の強調は押下中のみ。離した位置やドラッグの有無にかかわらず解除する。
+  let passengerPress=null, searchFocusTimer;
+  function beginPassengerPress(key,input){
+    clearTimeout(searchFocusTimer);
+    passengerPress=input;
+    highlightPassenger(key);
+  }
+  function endPassengerPress(){
+    if(passengerPress===null)return;
+    passengerPress=null;
+    highlightPassenger(null);
+  }
+  el('board').addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||e.target.closest('[data-kebab],.shandle,.seatpop'))return;
+    const item=e.target.closest('[data-k]');
+    if(item)beginPassengerPress(item.dataset.k,e.pointerId);
+  });
+  for(const event of ['pointerup','pointercancel']){
+    window.addEventListener(event,e=>{
+      if(passengerPress===e.pointerId)endPassengerPress();
+    },true);
+  }
+  el('board').addEventListener('keydown',e=>{
+    if(e.repeat||(e.key!=='Enter'&&e.key!==' '))return;
+    const item=e.target.closest('.tt-card')?.closest('[data-k]');
+    if(item)beginPassengerPress(item.dataset.k,e.key);
+  });
+  window.addEventListener('keyup',e=>{
+    if(passengerPress===e.key)endPassengerPress();
+  },true);
+  el('board').addEventListener('focusout',()=>{
+    if(typeof passengerPress==='string')endPassengerPress();
+  });
+  window.addEventListener('blur',endPassengerPress);
 
   /* ---------- ドラッグ（時刻表＝並べ替え交換 / 座席＝入替）→ 同車両再計算 ---------- */
   let dKey=null,dMode=null;
@@ -734,6 +762,7 @@ import './data.js';
     if(row){dMode='row';dKey=row.dataset.s;row.classList.add('drag-ghost');}
     else if(seat){dMode='seat';dKey=seat.dataset.seat;seat.classList.add('drag-ghost');}
     else return;
+    endPassengerPress();
     document.body.classList.add('dragging');   // ドラッグ中はツールチップ(乗りやすさ等)を抑止
     try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dKey);}catch(_){}
   });
@@ -1066,8 +1095,11 @@ import './data.js';
     const cell=document.querySelector(`.cell.left[data-vcell="${vn}"]`);
     if(cell){cell.scrollIntoView({behavior:'smooth',block:'center'});
       cell.classList.add('flash'); setTimeout(()=>cell.classList.remove('flash'),1600);}
-    if(no){selectPassenger(`${vn}/${no}`);
-      setTimeout(()=>selectPassenger(null),2600);}
+    if(no){
+      clearTimeout(searchFocusTimer);
+      highlightPassenger(`${vn}/${no}`);
+      searchFocusTimer=setTimeout(()=>highlightPassenger(null),2600);
+    }
   }
   (function(){const si=el('searchInput'), sp=el('searchPop'); if(!si||!sp)return;
     si.addEventListener('input',()=>{const q=si.value.trim();
