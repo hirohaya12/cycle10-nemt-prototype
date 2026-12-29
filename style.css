@@ -22,7 +22,7 @@
   --sp-4:4px;   /* 折衷：アイコン〜文字などの最小間隔 */
   --sp-8:8px;   /* 基準 */
   --sp-12:12px; /* 折衷（4系） */
-  --sp-16:16px; --sp-24:24px; --sp-32:32px; --sp-40:40px; --sp-48:48px;
+  --sp-16:16px; --sp-20:20px; --sp-24:24px; --sp-32:32px; --sp-40:40px; --sp-48:48px;
 
   /* ========== 角丸 ========== */
   --r-xs:4px; /* 時刻表カード等のタイト角丸 */
@@ -65,6 +65,7 @@
 
   --surface:var(--n-0); --surface-alt:#fbfcfb;  /* 時刻表の行コンテナ・座席vanの地色（Figma 710-10583 実数値） */
   --line:var(--n-150); --line2:var(--n-100);
+  --plan-divider:#dadce0;
   --hover:var(--n-50); --hover-brand:var(--p-50);
   --chrome:#ededed; --seatbg:#f5f5f5; --canvas-line:#dfe2dc;
 
@@ -174,10 +175,11 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .win[data-screen="detail"] .statsbar{display:none}
 .win[data-screen="detail"] .mainview{margin:0;border:0;border-radius:0;box-shadow:none}
 /* リスト/グリッド切替＝座席エリア右上にフローティング（統計バー廃止のため） */
-.win[data-screen="detail"] .tb-svt{display:inline-flex;position:fixed;top:64px;right:24px;z-index:450}
-.win[data-screen="detail"] .tb-svt .svtoggle{position:static;transform:none;left:auto;right:auto;top:auto;background:#fff;border:1px solid #e9eaef;border-radius:999px;padding:var(--sp-4);box-shadow:0 2px 6px rgba(20,25,40,.1),0 4px 8px rgba(20,25,40,.06)}
+.win[data-screen="detail"] .tb-svt{display:inline-flex;position:absolute;top:var(--sp-16);right:var(--sp-20);z-index:6}
+.win[data-screen="detail"] .tb-svt .svtoggle{position:static;transform:none;background:#fff;border:1px solid var(--plan-divider);border-radius:var(--r-full);padding:var(--sp-4);box-shadow:0 2px 3px #1419281a,0 4px 4px #1419280f}
 .win[data-screen="detail"] .tb-svt .svtoggle::before{display:none}
-.win[data-screen="detail"] .tb-svt .svtoggle button{font-weight:var(--fw-base);white-space:nowrap}
+.win[data-screen="detail"] .tb-svt .svtoggle button{position:relative;font-family:'Hiragino Sans:W4',var(--font-sans);font-weight:var(--fw-base);white-space:nowrap}
+.tb-svt .svtoggle button::after{content:"";position:absolute;inset:-9px 0}
 
 /* 統計バー */
 .statsbar{position:relative;z-index:5;flex:none;height:45px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line2)}
@@ -269,12 +271,14 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .board{--timetable-width:min(498px,50%);flex:1;min-height:0;overflow:auto;display:grid;align-content:start;background:var(--n-50)}
 .route-pair,.board.gridmode{display:grid;grid-template-columns:var(--timetable-width) minmax(0,1fr);min-width:0}
 .route-pair>.cell.left{margin-bottom:var(--sp-8)}
-.route-pair>.cell.right,.board.gridmode .seat-col{border-left:1px solid var(--line)}
+.route-pair>.cell.right,.board.gridmode .seat-col{border-inline-start:1px solid var(--plan-divider)}
+.route-pair:last-child>.cell.left{margin-bottom:0}
+.board.split{background:linear-gradient(to right,var(--n-100) var(--timetable-width),var(--n-50) var(--timetable-width))}
 .board.gridmode{grid-template-rows:100%;overflow:hidden}
 .board.gridmode .tt-col,.board.gridmode .seat-col{position:relative;min-width:0;overflow:auto}
-.board.gridmode .tt-col{display:flex;flex-direction:column;gap:var(--sp-8)}
+.board.gridmode .tt-col{display:flex;flex-direction:column;gap:var(--sp-8);background:var(--n-100)}
 .board.gridmode .tt-col>.cell{flex:none}
-.board.gridmode .seat-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(276px,100%),276px));justify-content:start;align-content:start;gap:var(--sp-24);padding-inline:clamp(16px,3.5cqi,48px)}
+.board.gridmode .seat-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(276px,100%),276px));justify-content:start;align-content:start;gap:var(--sp-24);padding:52px clamp(16px,4.45cqi,64px) var(--sp-16)}
 
 /* サイドパネル（ボード／時刻表列／座席列）のスクロールバーを表示（細めスタイル） */
 /* サイドパネル（ボード／時刻表列／座席列）に細いスクロールバーを表示（6px・控えめ）。
@@ -414,12 +418,9 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 /* 座席ヘッダー＝時刻表と同じ（号車チップ＋車両名14px灰＋情報＋折りたたみ） */
 .seat-head .nm{font-size:var(--fs-title);font-weight:var(--fw-em);font-family:var(--font-sans);color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .seat-head .vchev{display:none}
-.seat-statsb{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:var(--sp-8);font-size:var(--fs-body);color:var(--text-muted);font-variant-numeric:tabular-nums}
-.seat-statsb .ss{display:inline-flex;align-items:center;gap:var(--sp-4)}
-.seat-statsb .ss svg{width:11px;height:11px;color:var(--text-muted)}
-/* 下部の収納/スペース統計(seat-statsb)と最終行が重ならないよう下余白を確保 */
-/* 車両ボディ＝白塗り・上角32/下角24・上24下32 px8・幅248・中央寄せ・ヘッダーとの余白16（Figma 1191-20782/20783） */
-.seat-wrap{position:relative;margin:var(--sp-16) 0 0;width:min(266px,100%);border:1px solid var(--line);border-radius:32px 32px 16px 16px;background:#fff;padding:var(--sp-32) var(--sp-8)}
+.seat-stats{margin-inline-start:auto;display:inline-flex;align-items:center;gap:var(--sp-8);white-space:nowrap;font-variant-numeric:tabular-nums}
+.seat-stats .ss{display:inline-flex;align-items:center;gap:var(--sp-4)}
+.seat-wrap{position:relative;margin:var(--sp-16) 0 0;width:100%;border:1px solid var(--plan-divider);border-radius:32px 32px 16px 16px;background:#fff;padding:var(--sp-32) var(--sp-16)}
 /* 矛盾ジャンプ フローティングチップ：矛盾席が画面外のときだけ表示（Figma 1263-1879） */
 #cnav{position:absolute;pointer-events:none;z-index:45}
 #cnav .cnav{position:absolute;left:clamp(100px,65%,680px);transform:translateX(-50%);display:none;align-items:center;gap:var(--sp-16);
@@ -433,12 +434,12 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 #cnav .cnav .cnav-ic{color:var(--text-strong);flex:none}
 #cnav .cnav:hover{border-color:#d0d3d8}
 #cnav .cnav:active{transform:translateX(-50%) translateY(1px)}
-.seat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(77.75px,auto);gap:var(--sp-8);width:100%}
+.seat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(88px,auto);gap:var(--sp-8);width:100%}
 .seat{min-width:0;min-height:60px;border-radius:var(--r-xs);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--sp-12) var(--sp-4);position:relative}
 .seat.empty{background:transparent}
 /* クルー席＝白地・ラベル12px。添乗員のみ枠線あり/運転手は枠なし（Figma 1191-20785:枠あり / 20792:枠なし） */
 .seat.crew{background:none;border:0;align-items:center;justify-content:center;gap:var(--sp-4);color:var(--text-sub)}
-.seat.crew.attendant{background:var(--n-50)}
+.seat.crew.attendant{background:#fff;border:1.5px solid var(--line)}
 .seat.crew svg{width:14px;height:14px;color:var(--text-muted)}
 .seat.crew.attendant svg{width:12px;height:12px}
 .seat.crew .role{font-size:var(--fs-body);font-weight:var(--fw-base);color:var(--text-sub)}
@@ -446,12 +447,11 @@ body{font-family:var(--font-sans);color:var(--text-strong);background:#d8dade}
 .seat.store{background:none;border:0;align-items:center;justify-content:center;gap:var(--sp-4);color:var(--text-sub)}
 .seat.store svg{width:13px;height:13px}.seat.store .role{font-size:var(--fs-micro);color:var(--text-sub);text-align:center}
 /* 乗客席＝白地・実線枠#cfd6e0 1.333px・角丸4（Figma 1191-20799） */
-.seat.pass{background:var(--n-50);border:0;cursor:grab}
+.seat.pass{background:#fff;border:1.5px solid var(--line);cursor:grab}
 .seat.pass:hover:not(.sel){border-color:#c6c0ef;box-shadow:0 0 0 2px rgba(121,80,191,.08)}
 .seat.pass.wide{grid-column:span 2}
-.seat.pass.wheelseat{border:0}
 /* 空席＝破線枠#dce3ed 1.333px（Figma 1191-20815） */
-.seat.pass.emptyseat{background:none;border:1.5px dashed var(--line2);align-items:center;justify-content:center;color:var(--text-faint)}
+.seat.pass.emptyseat{background:none;border:1.5px dashed var(--line);align-items:center;justify-content:center;color:var(--text-faint)}
 .seat.pass.hl:not(.sel){border-color:#c6c0ef;box-shadow:0 0 0 2px rgba(121,80,191,.08)}
 .seat.pass.sel{border-color:var(--brand);background:var(--brand-tint);box-shadow:0 0 0 3px rgba(121,80,191,.30)}
 .seat.pass.bad{background:#fff9ed;border-color:#e3b75c}
@@ -987,25 +987,38 @@ body.dragging .seat-ease{opacity:0!important;visibility:hidden!important}
 /* ===== LN（ローカルナビ）＝新ヘッダー：ホームアイコン｜日付 便のプラン ・ ステータス ／ 右：矛盾の割当・検索・undo/redo・公開（Figma 1263-1567） ===== */
 .tb-home{width:32px;height:32px;flex:none;border:0;background:none;border-radius:var(--r-sm);display:grid;place-items:center;color:var(--text-sub);cursor:pointer}
 .tb-home:hover{background:var(--hover);color:var(--text-strong)}.tb-home svg{width:18px;height:18px}
+.win[data-screen="detail"] .topbar{height:auto;min-height:68px;background:#fff;padding:var(--sp-16) var(--sp-24) var(--sp-16) var(--sp-8)}
+.win[data-screen="detail"] .tb-actions{margin-inline-start:var(--sp-8)}
+.win[data-screen="detail"] .tb-actions .done{border-color:transparent;background:var(--disabled-fill);color:var(--disabled-ink);font:400 12px/18px 'Hiragino Sans:W4',var(--font-sans)}
+.tb-actions .done img{opacity:.5}
+.win[data-screen="detail"] .topbar .iconbtn{border-color:var(--plan-divider)}
+.win[data-screen="detail"] .topbar .iconbtn.off{background:#fff}
 .tb-sep{flex:none;width:1px;height:20px;background:var(--line);margin:0 var(--sp-4)}
-.tb-status{display:inline-flex;align-items:center;gap:var(--sp-4);color:var(--text-muted);font-size:var(--fs-strong);white-space:nowrap;margin-left:var(--sp-8)}
+.tb-status{display:inline-flex;align-items:center;gap:var(--sp-4);color:var(--text-muted);font:400 14px/1.44 'Hiragino Sans:W4',var(--font-sans);white-space:nowrap;margin-left:var(--sp-8)}
 .tb-status svg{width:14px;height:14px;flex:none}
 .tb-spring{flex:1 1 auto;min-width:var(--sp-8)}
 .tb-issue{display:inline-flex;align-items:baseline;gap:var(--sp-4);color:var(--text-sub);font-size:var(--fs-strong);white-space:nowrap;font-variant-numeric:tabular-nums}
-.tb-issue .l{color:var(--text-muted)}
-.tb-issue b{font-weight:var(--fw-em);color:var(--text-strong)}
+.tb-issue .l{font:400 14px/1.44 'Hiragino Sans:W4',var(--font-sans);color:var(--text-muted)}
+.tb-issue b{font:500 14px/1.44 'Hiragino Sans:W5',var(--font-sans);color:var(--text-strong)}
 .tb-issue.err b{color:var(--warn)}
 /* 一覧では status/issue は空。タイトル(crumb)は常時表示・太字・折返し無し */
 .tb-crumb{display:inline-flex;align-items:center;gap:var(--sp-4);flex:none;white-space:nowrap}
 .tb-title .crumb-cur,.tb-title .crumb-mid{font-size:var(--fs-title);font-weight:var(--fw-name);font-family:var(--font-w7);color:var(--text-strong);white-space:nowrap}
 /* 詳細タイトル＝プレーン太字（ドロップダウン無し・Figma 1263-694） */
-.tb-title .tb-ttl-txt{font-size:var(--fs-title);font-weight:var(--fw-name);font-family:var(--font-w7);color:var(--text-strong);white-space:nowrap;padding:0 var(--sp-4)}
+.tb-title .tb-ttl-txt{font:600 18px/1.44 'Hiragino Sans:W6',var(--font-w6);color:var(--text-sub);white-space:nowrap;padding:0 var(--sp-4)}
 /* 検索はスプリング右側に配置（中央寄せ解除）。詳細ではアイコンのみ */
 .topbar .search{margin:0;flex:0 1 260px}
-.win[data-screen="detail"] .topbar .search{flex:none;width:34px;height:34px;padding:0;border:0;background:none;justify-content:center;cursor:pointer}
-.win[data-screen="detail"] .topbar .search input{display:none}
-.win[data-screen="detail"] .topbar .search svg{width:18px;height:18px;color:var(--text-muted)}
-.win[data-screen="detail"] .topbar .search:hover{background:var(--hover);border-radius:var(--r-sm)}
+.search-trigger{display:grid;place-items:center;position:relative;flex:none;padding:0;border:0;background:none;color:var(--text-muted);border-radius:var(--r-sm);cursor:pointer}
+.win[data-screen="detail"] .topbar .search{flex:none;width:34px;height:34px;padding:0;border:0;background:none}
+.win[data-screen="detail"] .search-trigger{width:100%;height:100%}
+.search-trigger:hover{background:var(--hover)}
+.win[data-screen="detail"] .topbar .search:not(.open) input{display:none}
+.win[data-screen="detail"] .search input,.win[data-screen="detail"] .search-pop{position:absolute;right:0;left:auto;width:min(300px,calc(100vw - 32px));background:#fff}
+.win[data-screen="detail"] .search input{top:calc(100% + 8px);height:44px;padding:0 var(--sp-12);border:1px solid var(--plan-divider);border-radius:var(--r-sm);font-size:14px;box-shadow:var(--elev-2)}
+.win[data-screen="detail"] .search-pop{top:calc(100% + 56px)}
+.si-item[data-go]{width:100%;min-height:44px;background:none;border:0;text-align:start}
+.si-item[data-go]:hover{background:var(--hover-brand)}
+.topbar :is(.search-trigger,input,.tb-home):focus-visible,.tb-svt button:focus-visible,.si-item:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 /* 旧ヘッダー案（hdr）切替は使わない */
 .win[data-hdr="d"] .tb-date{display:none}
 .win[data-hdr="d"] .tb-crumb{display:inline-flex}
@@ -1063,7 +1076,7 @@ body.dragging .seat-ease{opacity:0!important;visibility:hidden!important}
 .board-icon.icon-fallback>svg{display:block}
 .board .tt-crew,.board .crew-grp{flex-wrap:wrap}
 .board .tt-vh,.board .seat-head{height:auto;min-height:44px;gap:var(--sp-8);padding:var(--sp-8) 0;border:0}
-.board .tt-vh .nm,.board .seat-head .nm{min-width:0;overflow-wrap:anywhere;font:600 18px/1.44 var(--font-w6)}
+.board .tt-vh .nm,.board .seat-head .nm{min-width:0;overflow-wrap:anywhere;font:600 18px/1.44 'Hiragino Sans:W6',var(--font-w6)}
 .board .cell.left{padding:var(--sp-32) clamp(16px,3cqi,32px)}
 .board .tt-vh .tt-sum{line-height:1.44}
 .board .vnobadge{height:auto;padding-block:4px;line-height:16px;font-weight:400;letter-spacing:.01em}
@@ -1077,25 +1090,31 @@ body.dragging .seat-ease{opacity:0!important;visibility:hidden!important}
 .board .tt-row+.tt-row{border:0}
 .board .tt-no,.board .hm{width:16px}
 .board .tt-no{min-width:2ch}
-.board .tt-no,.board .tt-nm{font:600 16px/1.6 var(--font-w6)}
+.board .tt-no,.board .tt-nm{font:600 16px/1.6 'Hiragino Sans:W6',var(--font-w6)}
 .board .tt-no{color:var(--ok)}
 .board .tt-card{height:auto;min-height:44px;gap:var(--sp-8)}
 .board .tt-card:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .board .tt-tm{gap:var(--sp-8);align-items:baseline}
-.board .tt-tm span{font-size:16px;line-height:1.6}
+.board .tt-tm span{font:400 16px/1.6 'Hiragino Sans:W4',var(--font-sans)}
 .board .tt-h{color:var(--text-sub)}
 .board .tt-u{color:var(--text-muted)}
 .board .cell.left.collapsed,.board .cell.right.collapsed{padding-bottom:var(--sp-12)}
-.board .cell.right{padding:var(--sp-32) clamp(16px,3.5cqi,48px) var(--sp-24)}
+.board .cell.right{padding:var(--sp-16) clamp(16px,4.45cqi,64px) var(--sp-8)}
 .board.gridmode .cell.right{padding-inline:0}
-.gridmode .seat-wrap{width:min(276px,100%)}
+.board .seat-head,.board .seat-wrap{width:min(339px,100%)}
+.board .seat-head{flex-wrap:wrap}
 .board .seat .role{overflow-wrap:anywhere;text-align:center}
-.board .seat.attendant .role{font-family:var(--font-w6);font-size:14px;font-weight:600;line-height:24px}
-.board .seat.driver .role,.board .seat.store .role,.board .seat-statsb{font-size:12px;line-height:16px;letter-spacing:.01em;color:var(--text-muted)}
-.board .seat-statsb{right:var(--sp-8);bottom:var(--sp-8)}
+.board .seat.attendant .role,.board .seat .snm{font:600 14px/24px 'Hiragino Sans:W6',var(--font-w6);color:var(--text-strong)}
+.board .seat.driver .role,.board .seat.store .role,.board .seat-stats{font:400 12px/16px 'Hiragino Sans:W4',var(--font-sans);letter-spacing:.01em;color:var(--text-muted)}
 .board .crew{position:relative}
 .board .crew::before{content:"";position:absolute;inset:-5px 0}
 
+@container (max-width: 1090px){
+  .win[data-screen="detail"] .tb-svt{position:static;align-self:flex-end;padding:var(--sp-8) var(--sp-16);background:var(--n-50)}
+  .win[data-screen="detail"] .mainview .tb-svt{align-self:stretch;justify-content:flex-end}
+  .mainview:has(.detailpanel) .tb-svt{grid-area:1/1}
+  .board.gridmode .seat-col{padding-block-start:0}
+}
 @container (max-width: 740px){
   .board{--timetable-width:54%}
   .board .cell.left,.board .cell.right{padding-inline:var(--sp-16)}
@@ -1104,14 +1123,20 @@ body.dragging .seat-ease{opacity:0!important;visibility:hidden!important}
 @container (max-width: 560px){
   .route-pair,.board.gridmode{grid-template-columns:minmax(0,1fr)}
   .route-pair>.cell.left{margin:0}
-  .route-pair>.cell.right,.board.gridmode .seat-col{border-left:0;border-top:1px solid var(--line)}
+  .route-pair>.cell.right,.board.gridmode .seat-col{border-inline-start:0;border-top:1px solid var(--plan-divider)}
+  .board.split{background:var(--n-50)}
   .board.gridmode{grid-template-rows:1fr 1fr}
+}
+@media (max-width: 940px){
+  .win[data-screen="detail"] .topbar{flex-wrap:wrap;padding:var(--sp-8)}
+  .win[data-screen="detail"] .tb-status{order:1;flex:1 0 100%;margin:0;padding-inline:var(--sp-4)}
+  .win[data-screen="detail"] .topbar .search{position:static}
+  .win[data-screen="detail"] .search input,.win[data-screen="detail"] .search-pop{right:var(--sp-8)}
+  .win[data-screen="detail"] .search input{top:calc(100% + 4px)}
+  .win[data-screen="detail"] .search-pop{top:calc(100% + 52px)}
 }
 @media (max-width: 740px){
   .win[data-screen="detail"] .rail{display:none}
-  .win[data-screen="detail"] .topbar{height:auto;min-height:52px;flex-wrap:wrap;padding:4px var(--sp-8)}
-  .win[data-screen="detail"] .tb-status,.win[data-screen="detail"] .tb-issue{display:none}
-  .win[data-screen="detail"] .tb-svt{position:static}
   .mainview:has(.detailpanel){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
   .mainview:has(.detailpanel) .detailpanel{grid-column:1;grid-row:3}
 }

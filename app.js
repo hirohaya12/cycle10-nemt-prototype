@@ -11,17 +11,23 @@ import './data.js';
     scheduleWalker:['18ddc93eae13c896',15], scheduleWheel:['9d98bd91e4bf05e3',15],
     driver:['a13695915af9d80b',13], read:['7eb07cac4409cb50',10], aide:['22682541e5fb2db3',13],
     seatAide:['bff863197b90e95b',16], seatDriver:['c9b7f8a088cad399',16],
-    seatWalker:['449c54b018844f3c',16], seatWheel:['5b8589afd19fbfe0',16], countWheel:['170f9f0ffc5b177a',12],
-    countWalker:['bfe05576f1baea50',12], gridDriver:['c54ea2b913c3f361',14], gridWalker:['6c2a1cf5ccbe51a3',16],
-    gridStore:['7337c2c0f67cd16c',13], gridCountWheel:['808c52eafba2f51d',11], gridCountWalker:['14d895b4133c494f',11]
+    seatWalker:['449c54b018844f3c',16], seatWheel:['5b8589afd19fbfe0',16], countWheel:['f80079d33ceb1990',12],
+    countWalker:['664be92b8ff6078a',12], gridDriver:['c54ea2b913c3f361',14], gridWalker:['6c2a1cf5ccbe51a3',16],
+    gridStore:['7337c2c0f67cd16c',13], gridCountWheel:['808c52eafba2f51d',11], gridCountWalker:['14d895b4133c494f',11],
+    list:['cde076e9df887c0b',14], grid:['d38ca3ea8600bff6',14]
   };
-  const boardIcon=(name,fallback)=>{
-    const [file,size]=boardAssets[name];
-    return `<span class="board-icon" aria-hidden="true"><img src="./assets/dispatch-board/${file}.svg" width="${size}" height="${size}" alt="">${I(fallback,size)}</span>`;
+  const headerAssets={
+    back:['b275e6dda53a37d2',18,'arrowl'], status:['f7a202eb5d737420',16,'person'],
+    search:['ad74d2d9924da369',18,'search'], undo:['a01e0dc8f1147951',16,'undo'],
+    redo:['f5d338f3a4d44307',16,'redo'], published:['c7cd0d8ca84dc58e',14,'check']
   };
-  el('board').addEventListener('error',({target})=>{
-    if(target.matches('.board-icon img'))target.parentElement.classList.add('icon-fallback');
+  const assetIcon=(folder,[file,size,fallback])=>`<span class="board-icon" aria-hidden="true"><img src="./assets/${folder}/${file}.svg" width="${size}" height="${size}" alt="">${I(fallback,size)}</span>`;
+  const boardIcon=(name,fallback)=>assetIcon('dispatch-board',[...boardAssets[name],fallback]);
+  const headerIcon=name=>assetIcon('dispatch-header',headerAssets[name]);
+  document.addEventListener('error',({target})=>{
+    if(target instanceof HTMLImageElement&&target.matches('.board-icon img'))target.parentElement.classList.add('icon-fallback');
   },true);
+  document.querySelectorAll('[data-header-icon]').forEach(button=>{button.innerHTML=headerIcon(button.dataset.headerIcon);});
   // 車両ごとの配色（順番の色）。bar=アクセント濃／bg=バッジ淡tint／fg=番号文字。※紫は不使用
   const VP=[
     {bar:'#0089e4',bg:'#c9e1ff',fg:'#0089e4'}, // 1 青
@@ -64,7 +70,7 @@ import './data.js';
     // 矛盾の割当：0=normal(黒) / >0=error(アンバー)。利用者：全員割当済み=ok(緑)。
     document.querySelector('.win').dataset.seatview=seatView;
     const allC=collapsed.size>=F.vehicles.length;   // #17 すべて折りたたみ中か
-    const svtHTML=`<div class="svtoggle" role="group" aria-label="座席配置の表示切替"><button data-sv="van" aria-pressed="${seatView==='van'}" class="${seatView==='van'?'on':''}">${I('list',14)}リスト</button><button data-sv="grid" aria-pressed="${seatView==='grid'}" class="${seatView==='grid'?'on':''}">${I('grid',14)}グリッド</button></div>`;
+    const svtHTML=`<div class="svtoggle" role="group" aria-label="座席配置の表示切替">${[['van','list','リスト'],['grid','grid','グリッド']].map(([view,icon,label])=>`<button type="button" data-sv="${view}" aria-pressed="${seatView===view}" class="${seatView===view?'on':''}">${boardIcon(icon,icon)}${label}</button>`).join('')}</div>`;
     el('stats').innerHTML=`<button class="svall" data-collapseall title="すべての車両を開閉">${I('collapse',16)}<span>${allC?'すべて展開':'すべて折りたたむ'}</span></button>
     <div class="stats">
       <span class="stat ${iss?'err':''}" data-scroll><span class="ic">${I('warn',16)}</span><span class="l">矛盾の割当</span><b>${iss}</b></span>
@@ -205,8 +211,8 @@ import './data.js';
     const cells=seatCellsHTML(veh);
     const c=vp(idx), col=collapsed.has(veh.v)?' collapsed':'';
     return `<div class="cell right${col}" data-vcell="${veh.v}" style="--acc:${c.bar};--nobg:${c.bg};--nofg:${c.fg}">
-      <div class="seat-head">${vnoBadge(veh)}<span class="nm">${vname(veh)}</span>${vehicleInfo(veh)}<span class="vchev" data-collapse="${veh.v}" title="折りたたみ">${I('cr')}</span></div>
-      <div class="seat-wrap"><div class="seat-grid">${cells}</div>${seatStats?`<div class="seat-statsb">${ss.join('')}</div>`:''}</div>
+      <div class="seat-head">${vnoBadge(veh)}<span class="nm">${vname(veh)}</span>${vehicleInfo(veh)}${seatStats}<span class="vchev" data-collapse="${veh.v}" title="折りたたみ">${I('cr')}</span></div>
+      <div class="seat-wrap"><div class="seat-grid">${cells}</div></div>
     </div>`;
   }
   // 矛盾ポップオーバー 共通ビルダー（LN案と同様、.win[data-pop] で複数案を切替）
@@ -373,7 +379,7 @@ import './data.js';
   }
   function pubBtns(){
     return edited?`<button class="btn ghost" data-tip="編集前の状態に戻します" data-reset>元に戻す</button><button class="btn pri" data-tip="編集内容を全員に公開します" data-pub>${I('check',14)} 全ての編集を公開</button>`
-                 :`<button class="btn pri done" data-tip="変更がないため公開は不要です" data-done>${I('check',14)} 全プラン公開中</button>`;
+                 :`<span class="btn pri done" role="status">${headerIcon('published')}全プラン公開中</span>`;
   }
   function renderActions(){ el('tbpub').innerHTML=pubBtns(); }   // 公開はトップバーのみ（一括最適化は廃止）
 
@@ -383,7 +389,7 @@ import './data.js';
   function syncTopbar(){
     const status=document.getElementById('tbStatus'), issue=document.getElementById('tbIssue');
     // LN（ローカルナビ）：詳細＝ステータス文＋矛盾の割当カウント。一覧＝非表示（Figma 1263-1567）
-    if(status) status.innerHTML = screen==='detail' ? `${I('person',14)}<span>出席者の制約に基づいて割当済み</span>` : '';
+    if(status) status.innerHTML = screen==='detail' ? `${headerIcon('status')}<span>出席者の制約に基づいて割当済み</span>` : '';
     if(issue){
       if(screen==='detail'){const iss=F.ISS();
         issue.innerHTML=`<span class="l">矛盾の割当</span><b>${iss}</b>`;
@@ -494,7 +500,7 @@ import './data.js';
     const P=F.PLANS.find(x=>x.id===plan); if(P)P.ng=F.ISS();   // 一覧の「未整合」を実数で更新
   }
   function openPlan(id){ plan=id; F.setPlan(id); screen='detail'; edited=false; changedKeys=[]; renderAll(); }
-  function goList(){ screen='list'; renderAll(); }
+  function goList(){ closeSearch(); screen='list'; renderAll(); }
   renderAll();
 
   /* デザイン案の切替パネル（4案を1つに統合・超小さく最小化可能） */
@@ -570,7 +576,7 @@ import './data.js';
   function histUndo(){if(hptr<=0)return; hptr--; applyState(hist[hptr]); edited=(hptr>0); changedKeys=[]; renderAll(); updateUndoRedo(); toast('元に戻しました');}
   function histRedo(){if(hptr>=hist.length-1)return; hptr++; applyState(hist[hptr]); edited=(hptr>0); changedKeys=[]; renderAll(); updateUndoRedo(); toast('やり直しました');}
   function updateUndoRedo(){const u=el('btn-undo'),r=el('btn-redo');
-    if(u)u.classList.toggle('off',hptr<=0); if(r)r.classList.toggle('off',hptr>=hist.length-1);}
+    if(u)u.classList.toggle('off',u.disabled=hptr<=0); if(r)r.classList.toggle('off',r.disabled=hptr>=hist.length-1);}
   histInit();   // 初期状態を履歴に記録
 
   function toast(msg,undo){
@@ -681,7 +687,7 @@ import './data.js';
     if(e.target.closest('#btn-redo')){histRedo();return;}
     // #13 検索候補 → 当該車両／利用者にフォーカス
     const go=e.target.closest('[data-go]');
-    if(go){focusVehicle(go.dataset.go,go.dataset.no); const sp2=el('searchPop'),si2=el('searchInput'); if(sp2)sp2.classList.remove('on'); if(si2)si2.value=''; return;}
+    if(go){focusVehicle(go.dataset.go,go.dataset.no);el('searchInput').value='';closeSearch(true);return;}
     // ボードの並び替え：出発順⇄号車順（ドロップダウン選択→再描画でメニューを閉じる）
     const so=e.target.closest('[data-sort]');
     if(so){sortMode=so.dataset.sort; renderStats(); renderBoard(); return;}
@@ -709,7 +715,6 @@ import './data.js';
       if(bad){const c=document.querySelector(`.cell.left[data-vcell="${bad.v}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});}return;}
     if(e.target.closest('[data-reset]')){location.reload();return;}
     if(e.target.closest('[data-pub]')){openPubConfirm(e.target.closest('[data-pub]'));return;}
-    if(e.target.closest('[data-done]')){toast('変更がないため、公開は不要です');return;}
     const kb=e.target.closest('[data-kebab]');
     if(kb){openMenu(kb,kb.dataset.kebab);return;}
   });
@@ -1137,7 +1142,22 @@ import './data.js';
       searchFocusTimer=setTimeout(()=>highlightPassenger(null),2600);
     }
   }
-  (function(){const si=el('searchInput'), sp=el('searchPop'); if(!si||!sp)return;
+  function closeSearch(restoreFocus=false){
+    const trigger=el('searchTrigger');
+    trigger.closest('.search').classList.remove('open');
+    trigger.setAttribute('aria-expanded','false');
+    el('searchPop').classList.remove('on');
+    if(restoreFocus&&screen==='detail')trigger.focus();
+  }
+  (function(){const si=el('searchInput'), sp=el('searchPop'), trigger=el('searchTrigger');
+    trigger.addEventListener('click',()=>{
+      if(screen!=='detail'){si.focus();return;}
+      if(trigger.getAttribute('aria-expanded')==='true'){closeSearch(true);return;}
+      trigger.closest('.search').classList.add('open');
+      trigger.setAttribute('aria-expanded','true');
+      si.focus();
+      if(si.value)si.dispatchEvent(new Event('input'));
+    });
     si.addEventListener('input',()=>{const q=si.value.trim();
       if(!q){sp.innerHTML='';sp.classList.remove('on');return;}
       const res=[];
@@ -1146,13 +1166,13 @@ import './data.js';
         [['運転手',v.drv],['添乗員',v.att]].forEach(([role,c])=>{if(c&&c!=='—'&&c!=='当日決定'&&c.includes(q))res.push({t:role,l:c,s:v.v,v:v.v});});
         v.people.forEach(p=>{if(p.nm.includes(q)||(p.kana&&p.kana.includes(q)))res.push({t:'利用者',l:p.nm,s:v.v,v:v.v,no:p.no});});
       });
-      sp.innerHTML=res.length?res.slice(0,8).map(r=>`<div class="si-item" data-go="${r.v}"${r.no?` data-no="${r.no}"`:''}><span class="si-type">${r.t}</span><span class="si-label">${r.l}</span><span class="si-sub">${r.s}</span></div>`).join(''):'<div class="si-item empty">該当なし</div>';
+      sp.innerHTML=res.length?res.slice(0,8).map(r=>`<button type="button" class="si-item" data-go="${r.v}"${r.no?` data-no="${r.no}"`:''}><span class="si-type">${r.t}</span><span class="si-label">${r.l}</span><span class="si-sub">${r.s}</span></button>`).join(''):'<div class="si-item empty">該当なし</div>';
       sp.classList.add('on');
     });
-    si.addEventListener('keydown',e=>{if(e.key==='Escape'){sp.classList.remove('on');si.blur();}});
+    trigger.closest('.search').addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();closeSearch(true);}});
   })();
 
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenus();closeVehicleInfo();}});
   // 検索候補の外側クリックで閉じる
-  document.addEventListener('click',e=>{if(!e.target.closest('.search')){const sp=el('searchPop'); if(sp)sp.classList.remove('on');}});
+  document.addEventListener('click',e=>{if(!e.target.closest('.search'))closeSearch();});
 })();
