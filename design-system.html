@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>送迎プラン管理 — デザインシステム（cycle7）</title>
+<style>
+:root{
+  /* palette */
+  --n-0:#ffffff; --n-50:#f6f7f9; --n-100:#f1f2f6; --n-150:#e9eaef;
+  --n-200:#d6d9e0; --n-300:#aeb3bf; --n-400:#9298a6; --n-600:#5b616e;
+  --n-800:#3a3f4b; --n-900:#1f2330;
+  --p-50:#efe9f8; --p-100:#edebfb; --p-500:#7950bf; --p-700:#5f3aa0;
+  /* spacing */
+  --sp-4:4px; --sp-8:8px; --sp-12:12px; --sp-16:16px; --sp-24:24px; --sp-32:32px; --sp-40:40px; --sp-48:48px;
+  /* radius */
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:24px; --r-full:999px;
+  /* type */
+  --fs-title:16px; --fs-strong:14px; --fs-body:12px;
+  --fw-bold:700; --fw-semibold:600; --fw-regular:400;
+  --lh-tight:1; --lh-snug:1.2; --lh-normal:1.5; --ls-tight:-0.01em;
+  --font-sans:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;
+  --mono:'SFMono-Regular',ui-monospace,Menlo,monospace;
+  /* roles */
+  --text-strong:var(--n-900); --text-sub:var(--n-600); --text-muted:var(--n-400); --text-faint:var(--n-300);
+  --brand:var(--p-500); --brand-ink:var(--p-700); --brand-tint:var(--p-50); --brand-tint2:var(--p-100); --ring:rgba(121,80,191,.16);
+  --line:var(--n-150); --line2:var(--n-100); --hover:var(--n-50);
+  --ok:#2f8a63; --ok-bg:#e4f4ec; --ok-dot:#39b27f; --ok-line:#cfe8e1;
+  --warn:#c08523; --warn-bg:#fdf1d9; --warn-line:#f0d9a6;
+  --info:#2f6fe0; --danger:#c0392f;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font-sans);color:var(--text-strong);background:#eceef2;line-height:var(--lh-normal);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:var(--sp-48) var(--sp-24)}
+
+/* header */
+.ds-head{margin-bottom:var(--sp-40)}
+.ds-eyebrow{display:inline-flex;align-items:center;gap:var(--sp-8);font-size:var(--fs-body);font-weight:var(--fw-bold);letter-spacing:.08em;color:var(--brand);background:var(--brand-tint);padding:var(--sp-4) var(--sp-12);border-radius:var(--r-full);text-transform:uppercase}
+.ds-title{font-size:32px;font-weight:var(--fw-bold);letter-spacing:var(--ls-tight);margin:var(--sp-16) 0 var(--sp-8)}
+.ds-lead{font-size:var(--fs-strong);color:var(--text-sub);max-width:62ch;margin:0}
+.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-12);margin-top:var(--sp-24)}
+.principle{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-16)}
+.principle .h{font-size:var(--fs-strong);font-weight:var(--fw-bold);margin-bottom:var(--sp-4)}
+.principle .d{font-size:var(--fs-body);color:var(--text-sub)}
+.principle .h b{color:var(--brand)}
+
+/* section */
+.sec{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-32);margin-top:var(--sp-24)}
+.sec-hd{display:flex;align-items:baseline;gap:var(--sp-12);margin-bottom:var(--sp-24);padding-bottom:var(--sp-16);border-bottom:1px solid var(--line2)}
+.sec-no{font-size:var(--fs-body);font-weight:var(--fw-bold);color:var(--text-faint);font-variant-numeric:tabular-nums}
+.sec-title{font-size:var(--fs-title);font-weight:var(--fw-bold)}
+.sec-sub{font-size:var(--fs-body);color:var(--text-muted);margin-left:auto}
+.sub-h{font-size:var(--fs-body);font-weight:var(--fw-bold);letter-spacing:.05em;color:var(--text-muted);text-transform:uppercase;margin:var(--sp-24) 0 var(--sp-12)}
+.sub-h:first-child{margin-top:0}
+.note{font-size:var(--fs-body);color:var(--text-sub);margin:var(--sp-16) 0 0;padding:var(--sp-12) var(--sp-16);background:var(--brand-tint);border-radius:var(--r-sm);border-left:3px solid var(--brand)}
+code{font-family:var(--mono);font-size:.92em;background:var(--line2);padding:1px 6px;border-radius:var(--r-sm);color:var(--brand-ink)}
+
+/* ---- 文字スタイル（セット） ---- */
+.type-card{display:grid;grid-template-columns:1fr 260px;gap:var(--sp-24);align-items:center;padding:var(--sp-24) 0;border-bottom:1px solid var(--line2)}
+.type-card:last-of-type{border-bottom:0}
+.type-spec .nm{font-size:var(--fs-body);font-weight:var(--fw-bold);color:var(--brand);letter-spacing:.04em;text-transform:uppercase;margin-bottom:var(--sp-8)}
+.type-attrs{display:flex;flex-direction:column;gap:var(--sp-4)}
+.type-attrs .r{display:flex;justify-content:space-between;font-size:var(--fs-body);border-bottom:1px dashed var(--line);padding-bottom:var(--sp-4)}
+.type-attrs .r:last-child{border-bottom:0}
+.type-attrs .k{color:var(--text-muted)}
+.type-attrs .v{font-family:var(--mono);color:var(--text-strong)}
+
+/* ---- スペーシング ---- */
+.sp-primary{display:flex;align-items:flex-end;gap:var(--sp-24);flex-wrap:wrap;margin-bottom:var(--sp-8)}
+.sp-cell{text-align:center}
+.sp-cube{background:var(--brand);border-radius:var(--r-sm);margin:0 auto var(--sp-8)}
+.sp-cell .tk{font-family:var(--mono);font-size:var(--fs-body);font-weight:var(--fw-semibold)}
+.sp-cell .v{font-size:var(--fs-body);color:var(--text-muted)}
+.sp-sub{display:flex;gap:var(--sp-24);margin-top:var(--sp-16)}
+.sp-chip{display:flex;align-items:center;gap:var(--sp-8);background:var(--n-50);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--sp-8) var(--sp-12)}
+.sp-chip .box{background:var(--text-muted);border-radius:var(--r-sm)}
+.sp-chip .tk{font-family:var(--mono);font-size:var(--fs-body);font-weight:var(--fw-semibold)}
+.sp-chip .tag{font-size:var(--fs-body);color:var(--text-muted)}
+.sp-chip.off{opacity:.55}
+.sp-chip.off .box{background:var(--danger)}
+
+/* ---- 角丸 ---- */
+.radius-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-16)}
+.radius-item{text-align:center}
+.radius-box{height:64px;background:var(--brand-tint);border:1.5px solid var(--brand);margin-bottom:var(--sp-8)}
+.radius-item .t{font-family:var(--mono);font-size:var(--fs-body);font-weight:var(--fw-semibold)}
+.radius-item .v{font-size:var(--fs-body);color:var(--text-muted)}
+
+/* ---- カラー：ramp ---- */
+.ramp{display:flex;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line)}
+.ramp .stop{flex:1;height:72px;display:flex;flex-direction:column;justify-content:flex-end;padding:var(--sp-8);gap:2px}
+.ramp .stop .tk{font-family:var(--mono);font-size:10px;font-weight:var(--fw-bold)}
+.ramp .stop .hex{font-family:var(--mono);font-size:9px;opacity:.8}
+.ramp-legend{display:flex;gap:var(--sp-16);flex-wrap:wrap;margin-top:var(--sp-12)}
+.ramp-legend .lg{font-size:var(--fs-body);color:var(--text-sub)}
+.ramp-legend .lg b{font-family:var(--mono);color:var(--text-strong)}
+
+/* role mapping */
+.rolemap{width:100%;border-collapse:collapse;margin-top:var(--sp-8)}
+.rolemap th{text-align:left;font-size:var(--fs-body);font-weight:var(--fw-bold);color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;padding:var(--sp-8) var(--sp-12);border-bottom:1px solid var(--line)}
+.rolemap td{padding:var(--sp-8) var(--sp-12);border-bottom:1px solid var(--line2);font-size:var(--fs-body)}
+.rolemap .sw{display:inline-flex;align-items:center;gap:var(--sp-8)}
+.rolemap .sw i{width:20px;height:20px;border-radius:var(--r-sm);border:1px solid rgba(0,0,0,.06);display:inline-block}
+.rolemap .tk{font-family:var(--mono);color:var(--text-strong)}
+.rolemap .maps{font-family:var(--mono);color:var(--text-muted)}
+
+/* semantic */
+.sem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-16)}
+.sem{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.sem .top{height:56px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:var(--fw-bold);font-size:var(--fs-body)}
+.sem .bot{display:flex;align-items:center;gap:var(--sp-8);padding:var(--sp-8) var(--sp-12);font-size:var(--fs-body)}
+.sem .bot i{width:16px;height:16px;border-radius:var(--r-sm);border:1px solid rgba(0,0,0,.06)}
+.sem .nm{font-weight:var(--fw-bold)}.sem .mono{font-family:var(--mono);color:var(--text-muted);margin-left:auto}
+
+/* vehicle */
+.veh-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-12)}
+.veh{border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-12);text-align:center;background:#fff}
+.veh .accent{height:4px;border-radius:var(--r-full);background:var(--vc);margin-bottom:var(--sp-8)}
+.veh .badge{display:inline-flex;align-items:center;height:20px;padding:1px 8px 0;border-radius:var(--r-full);border:1.5px solid var(--vc);color:var(--vc);font-size:var(--fs-body);font-weight:var(--fw-bold);margin-bottom:var(--sp-8)}
+.veh .no{width:26px;height:26px;border-radius:50%;background:var(--vbg);color:var(--vc);display:inline-grid;place-items:center;font-size:var(--fs-body);font-weight:var(--fw-bold);margin-bottom:var(--sp-8)}
+.veh .nm{font-size:var(--fs-body);color:var(--text-sub);font-weight:var(--fw-semibold)}
+.veh .hex{font-family:var(--mono);font-size:10px;color:var(--text-faint);text-transform:uppercase}
+
+/* demo */
+.demo{display:flex;flex-wrap:wrap;gap:var(--sp-16);align-items:center}
+.d-btn{font:inherit;font-size:var(--fs-body);font-weight:var(--fw-bold);border-radius:var(--r-sm);padding:var(--sp-8) var(--sp-16);cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--text-strong)}
+.d-btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+.d-chip{display:inline-flex;align-items:center;gap:var(--sp-8);font-size:var(--fs-body);font-weight:var(--fw-bold);border-radius:var(--r-full);padding:var(--sp-4) var(--sp-8);border:1px solid var(--ok-line);background:var(--ok-bg);color:#0d7a6c}
+.d-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ok-dot)}
+.d-chip.bad{background:#fff3df;color:#a8620f;border-color:var(--warn-line)}.d-chip.bad .dot{background:#d99a2b}
+.d-stat{display:inline-flex;align-items:center;gap:var(--sp-8);padding:var(--sp-8) var(--sp-16);font-size:var(--fs-body);background:var(--n-50);border-radius:var(--r-sm)}
+.d-stat .l{color:var(--text-muted)}
+.d-stat b{color:var(--text-strong);font-weight:var(--fw-semibold);font-size:var(--fs-strong);font-variant-numeric:tabular-nums}
+
+footer{text-align:center;color:var(--text-faint);font-size:var(--fs-body);margin-top:var(--sp-40)}
+@media(max-width:720px){
+  .principles,.sem-grid{grid-template-columns:1fr 1fr}
+  .radius-grid,.veh-grid{grid-template-columns:repeat(3,1fr)}
+  .type-card{grid-template-columns:1fr}
+  .sec{padding:var(--sp-24) var(--sp-16)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="ds-head">
+    <span class="ds-eyebrow">Design System · cycle7</span>
+    <h1 class="ds-title">送迎プラン管理 デザインシステム</h1>
+    <p class="ds-lead">UIを支える最小限の決めごと。要素を数えるのではなく、<b>どれを使うか</b>を決めてあります。
+      迷ったらこのページの中から選ぶ — それ以外は使わない、が原則です。</p>
+    <div class="principles">
+      <div class="principle"><div class="h"><b>8</b> の倍数で測る</div><div class="d">余白は 8・16・24… が基準。4は折衷、2は原則使わない。</div></div>
+      <div class="principle"><div class="h">太字は <b>氏名と数字</b>だけ</div><div class="d">氏名=Hiragino W7、番号=W6。他はすべて W4。強調は色で付ける。</div></div>
+      <div class="principle"><div class="h">色は <b>パレット</b>から</div><div class="d">ramp を用意し、役割へ割り当て。勝手な中間色は足さない。</div></div>
+    </div>
+  </header>
+
+  <!-- ① 文字スタイル -->
+  <section class="sec" id="type">
+    <div class="sec-hd"><span class="sec-no">01</span><span class="sec-title">文字スタイル</span>
+      <span class="sec-sub">役割 = size × weight</span></div>
+    <div id="type-list"></div>
+    <p class="note"><b>ウェイト方針：</b>太い書体は <b>利用者名・車両名（Hiragino W7）</b> と <b>順番の数字（W6）</b> だけ。
+      見出し・ラベル・ボタン・メニュー・ツールチップなど他のすべては <b>W4（400）</b>。強調はサイズや太さでなく<b>色</b>で付けます。
+      <br>サイズは <b>16 / 14 / 12</b>（座席内の高密度ラベルのみ 10）。cycle6 の 10〜15px・11段と 800 の多用は、この方針へ畳みました。</p>
+  </section>
+
+  <!-- ② スペーシング -->
+  <section class="sec" id="spacing">
+    <div class="sec-hd"><span class="sec-no">02</span><span class="sec-title">スペーシング</span>
+      <span class="sec-sub">padding · margin · gap</span></div>
+    <p class="sub-h">基準 — 8の倍数（これを最優先で使う）</p>
+    <div class="sp-primary" id="sp-primary"></div>
+    <p class="sub-h">折衷 — どうしても収まらない時だけ</p>
+    <div class="sp-sub" id="sp-sub"></div>
+    <p class="note"><b>優先順位：</b><code>8</code> の倍数 ＞ <code>4</code>・<code>12</code>（4系の折衷）＞ <code>2</code>（本当にどうしようもない時だけ・ほぼ使わない）。
+      cycle7 の実CSSからは 2px の余白を排除済みです。</p>
+  </section>
+
+  <!-- ③ 角丸 -->
+  <section class="sec" id="radius">
+    <div class="sec-hd"><span class="sec-no">03</span><span class="sec-title">角丸</span>
+      <span class="sec-sub">border-radius</span></div>
+    <div class="radius-grid" id="radius-grid"></div>
+    <p class="note">5段に固定。ピル・ドット・丸バッジは <code>--r-full</code>。cycle6 の 3〜16px の揺れはこの5段へ統合。</p>
+  </section>
+
+  <!-- ④ カラーパレット -->
+  <section class="sec" id="palette">
+    <div class="sec-hd"><span class="sec-no">04</span><span class="sec-title">カラーパレット</span>
+      <span class="sec-sub">primitive ramp → role</span></div>
+
+    <p class="sub-h">Neutral ramp（寒色グレー・10段）</p>
+    <div class="ramp" id="ramp-n"></div>
+
+    <p class="sub-h">Brand ramp（紫・4段）</p>
+    <div class="ramp" id="ramp-p"></div>
+
+    <p class="sub-h">役割への割当（これ以外のグレーは使わない）</p>
+    <table class="rolemap" id="rolemap"></table>
+    <p class="note">cycle6 に散っていたグレー 10色以上（#1c211d / #676d7e / #7c8290 / #8a90a0 / #9aa0ae / #aab0bd …）は、
+      この <b>Neutral ramp</b> の該当ステップへ全て吸収。テキストは優先度4段だけで選べます。</p>
+  </section>
+
+  <!-- ⑤ セマンティック -->
+  <section class="sec" id="semantic">
+    <div class="sec-hd"><span class="sec-no">05</span><span class="sec-title">セマンティックカラー</span>
+      <span class="sec-sub">状態</span></div>
+    <div class="sem-grid" id="sem-grid"></div>
+    <p class="note">紫＝ブランド／操作。緑＝正常（矛盾なし・伝達済み）、琥珀＝注意（矛盾）、青＝情報、赤＝破壊的操作。各色は<b>base と bg</b>の2トーン。</p>
+  </section>
+
+  <!-- ⑥ 機能色：車両 -->
+  <section class="sec" id="vehicle">
+    <div class="sec-hd"><span class="sec-no">06</span><span class="sec-title">機能色 — 車両ラベル</span>
+      <span class="sec-sub">識別用10色</span></div>
+    <div class="veh-grid" id="veh-grid"></div>
+    <p class="note">号車の識別色。<b>ブランドの紫は含めない</b>（操作色と衝突させない）。各色は
+      <b>accent（帯・枠）／ tint（番号地）／ ink（番号文字）</b>の3トーンで運用します。</p>
+  </section>
+
+  <!-- ⑦ 適用例 -->
+  <section class="sec" id="components">
+    <div class="sec-hd"><span class="sec-no">07</span><span class="sec-title">適用例</span>
+      <span class="sec-sub">tokens in use</span></div>
+    <div class="demo">
+      <button class="d-btn pri">プランを公開</button>
+      <button class="d-btn">キャンセル</button>
+      <span class="d-chip"><span class="dot"></span>矛盾なし</span>
+      <span class="d-chip bad"><span class="dot"></span>矛盾あり</span>
+      <span class="d-stat"><span class="l">利用者</span><b>40 / 40</b></span>
+    </div>
+    <p class="note">実画面（<code>index.html</code>）の各要素はすべて上記トークンの組み合わせだけで構成されています。</p>
+  </section>
+
+  <footer>送迎プラン管理 プロトタイプ — cycle7 Design System ・ 2026</footer>
+</div>
+
+<script>
+// ① 文字スタイル（役割＝サイズ×ウェイトのセット）
+// 太い書体は「氏名(W7)」「数字(W6)」だけ。それ以外は W4。
+const TYPE=[
+  {nm:'Name 氏名',    size:14, wt:'Hiragino W7 / 700', fam:'"Hiragino Sans W7"', css:700, use:'利用者名・車両名のみ', sample:'渡辺 トミ子'},
+  {nm:'Number 数字',  size:12, wt:'Hiragino W6 / 600', fam:'"Hiragino Sans W6"', css:600, use:'順番の番号', sample:'1  2  3  4'},
+  {nm:'Heading 見出し',size:16, wt:'W4 / 400',          fam:'"Hiragino Sans"',   css:400, use:'タイトル・モーダル見出し', sample:'送迎プランの確認'},
+  {nm:'Body 本文',    size:12, wt:'W4 / 400',          fam:'"Hiragino Sans"',   css:400, use:'既定・ラベル・ボタン・メニュー', sample:'明日・9月14日(月) お送り'},
+  {nm:'Micro 席ラベル',size:10, wt:'W7/W6/W4',          fam:'dense',            css:700, use:'座席内の氏名・番号（高密度）', sample:'中村 一郎'},
+];
+document.getElementById('type-list').innerHTML=TYPE.map(t=>`
+  <div class="type-card">
+    <div class="type-spec">
+      <div class="nm">${t.nm}</div>
+      <div style="font-size:${t.size}px;font-weight:${t.css};font-family:${t.fam==='dense'?'var(--font-sans)':t.fam};color:var(--text-strong)">${t.sample}</div>
+    </div>
+    <div class="type-attrs">
+      <div class="r"><span class="k">用途</span><span class="v" style="font-family:var(--font-sans)">${t.use}</span></div>
+      <div class="r"><span class="k">size</span><span class="v">${t.size}px</span></div>
+      <div class="r"><span class="k">weight</span><span class="v">${t.wt}</span></div>
+    </div>
+  </div>`).join('');
+
+// ② スペーシング
+const SPP=[8,16,24,32,40,48];
+document.getElementById('sp-primary').innerHTML=SPP.map(v=>`
+  <div class="sp-cell">
+    <div class="sp-cube" style="width:${v}px;height:${v}px"></div>
+    <div class="tk">--sp-${v}</div><div class="v">${v}px</div>
+  </div>`).join('');
+document.getElementById('sp-sub').innerHTML=`
+  <div class="sp-chip"><span class="box" style="width:4px;height:24px"></span><span class="tk">--sp-4</span><span class="tag">折衷・最小間隔</span></div>
+  <div class="sp-chip"><span class="box" style="width:12px;height:24px"></span><span class="tk">--sp-12</span><span class="tag">折衷（4系）</span></div>
+  <div class="sp-chip off"><span class="box" style="width:2px;height:24px"></span><span class="tk">2px</span><span class="tag">原則使わない</span></div>`;
+
+// ③ 角丸
+const RAD=[['--r-sm',8],['--r-md',12],['--r-lg',16],['--r-xl',24],['--r-full','full']];
+document.getElementById('radius-grid').innerHTML=RAD.map(([t,v])=>`
+  <div class="radius-item">
+    <div class="radius-box" style="border-radius:${v==='full'?'999px':v+'px'}"></div>
+    <div class="t">${t}</div><div class="v">${v==='full'?'999 / 50%':v+'px'}</div>
+  </div>`).join('');
+
+// ④ ramp
+const N=[['0','#ffffff'],['50','#f6f7f9'],['100','#f1f2f6'],['150','#e9eaef'],['200','#d6d9e0'],
+         ['300','#aeb3bf'],['400','#9298a6'],['600','#5b616e'],['800','#3a3f4b'],['900','#1f2330']];
+function rampHTML(list,prefix){return list.map(([k,hex])=>{
+  const dark=parseInt(k)>=300||prefix==='p'&&parseInt(k)>=500;
+  const fg=dark?'#fff':'#1f2330';
+  return `<div class="stop" style="background:${hex};color:${fg}"><span class="tk">${prefix}-${k}</span><span class="hex">${hex}</span></div>`;
+}).join('');}
+document.getElementById('ramp-n').innerHTML=rampHTML(N,'n');
+const P=[['50','#efe9f8'],['100','#edebfb'],['500','#7950bf'],['700','#5f3aa0']];
+document.getElementById('ramp-p').innerHTML=rampHTML(P,'p');
+
+// role mapping
+const ROLES=[
+  ['#1f2330','--text-strong','n-900','第1：見出し・氏名・主要値'],
+  ['#5b616e','--text-sub','n-600','第2：本文補助'],
+  ['#9298a6','--text-muted','n-400','第3：ラベル・補助アイコン'],
+  ['#aeb3bf','--text-faint','n-300','第4：プレースホルダ・無効'],
+  ['#e9eaef','--line','n-150','区切り線'],
+  ['#f1f2f6','--line2','n-100','薄い区切り・タグ地'],
+  ['#f6f7f9','--hover','n-50','ホバー面'],
+  ['#7950bf','--brand','p-500','ブランド・操作・選択'],
+  ['#5f3aa0','--brand-ink','p-700','アクティブ文字'],
+  ['#edebfb','--brand-tint2','p-100','選択面'],
+];
+document.getElementById('rolemap').innerHTML=
+  '<thead><tr><th>見本</th><th>role token</th><th>← primitive</th><th>用途</th></tr></thead><tbody>'+
+  ROLES.map(([hex,tk,prim,use])=>`
+    <tr><td><span class="sw"><i style="background:${hex}"></i></span></td>
+    <td class="tk">${tk}</td><td class="maps">${prim}</td><td>${use}</td></tr>`).join('')+'</tbody>';
+
+// ⑤ semantic
+const SEM=[['正常','ok','#2f8a63','#e4f4ec'],['注意','warn','#c08523','#fdf1d9'],
+           ['情報','info','#2f6fe0','#e7eefb'],['破壊','danger','#c0392f','#fbe9e7']];
+document.getElementById('sem-grid').innerHTML=SEM.map(([nm,tk,base,bg])=>`
+  <div class="sem">
+    <div class="top" style="background:${base}">${nm}</div>
+    <div class="bot"><i style="background:${base}"></i><span class="nm">--${tk}</span></div>
+    <div class="bot"><i style="background:${bg}"></i><span>--${tk}-bg</span><span class="mono">${base}</span></div>
+  </div>`).join('');
+
+// ⑥ 車両
+const VEH=[
+  ['1号車','青','#0089e4','#c9e1ff'],['2号車','ピンク','#e46ba0','#fad1e3'],['3号車','ティール','#2fae9b','#c7efe9'],
+  ['4号車','オレンジ','#e0954a','#f9e3cb'],['5号車','テラコッタ','#d2603f','#f6d7cd'],['6号車','スカイ','#2f9fd6','#cce9f7'],
+  ['7号車','グリーン','#3f9e6b','#cfeadd'],['8号車','ゴールド','#c7973f','#f1e3c6'],['9号車','レッド','#d2524f','#f6d2d1'],
+  ['10号車','シアン','#1fa6b8','#c6edf2']
+];
+document.getElementById('veh-grid').innerHTML=VEH.map(([no,nm,c,bg],i)=>`
+  <div class="veh" style="--vc:${c};--vbg:${bg}">
+    <div class="accent"></div>
+    <span class="badge">${no}</span><br><span class="no">${i+1}</span>
+    <div class="nm">${nm}</div><div class="hex">${c}</div>
+  </div>`).join('');
+</script>
+</body>
+</html>
