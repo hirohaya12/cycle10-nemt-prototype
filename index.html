@@ -3,80 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>サイクル10 ・ UIビジュアルルール反映（階層・主役・整列・ボーダー）</title>
-<link rel="stylesheet" href="style.css?v=c10-24">
+<title>cycle10 ・ デイサービス送迎管理プロトタイプ</title>
+<style>
+  :root{
+    --brand:#7950bf; --brand-ink:#5f3aa0; --brand-tint:#efe9f8;
+    --ink:#1f2330; --sub:#5b616e; --muted:#9298a6;
+    --bg:#f6f7f9; --card:#fff; --line:#e9eaef;
+    --font:'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px}
+  .wrap{width:100%;max-width:720px}
+  header{margin-bottom:32px}
+  .eyebrow{font-size:13px;color:var(--brand);font-weight:700;letter-spacing:.04em;margin:0 0 8px}
+  h1{font-size:26px;margin:0 0 8px;letter-spacing:-.01em}
+  .lead{font-size:14px;color:var(--sub);margin:0;line-height:1.7}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  a.card{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;
+    background:var(--card);border-radius:16px;padding:22px 22px 24px;transition:.14s;border:1px solid transparent}
+  a.card:hover{transform:translateY(-2px);border-color:var(--brand);box-shadow:0 8px 24px rgba(31,35,48,.08)}
+  .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--brand-tint);color:var(--brand-ink);font-size:20px}
+  .ct{font-size:16px;font-weight:700}
+  .cd{font-size:13px;color:var(--sub);line-height:1.6;margin:0}
+  .arrow{margin-top:auto;color:var(--brand);font-size:13px;font-weight:700}
+  footer{margin-top:36px;font-size:12px;color:var(--muted)}
+</style>
 </head>
 <body>
-<!-- アイコン sprite -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol viewBox="0 0 20 20" id="ico-route" fill="none"><path d="M5 17C6.10457 17 7 16.1046 7 15C7 13.8954 6.10457 13 5 13C3.89543 13 3 13.8954 3 15C3 16.1046 3.89543 17 5 17Z" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7C16.1046 7 17 6.10457 17 5C17 3.89543 16.1046 3 15 3C13.8954 3 13 3.89543 13 5C13 6.10457 13.8954 7 15 7Z" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.83333 13.3333C12.5 10.8333 7.5 9.16667 13.1667 6.66667" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 20 20" id="ico-people" fill="none"><path d="M7.5 9.16667C8.88071 9.16667 10 8.04738 10 6.66667C10 5.28595 8.88071 4.16667 7.5 4.16667C6.11929 4.16667 5 5.28595 5 6.66667C5 8.04738 6.11929 9.16667 7.5 9.16667Z" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.91667 15.8333C2.91667 14.7283 3.39955 13.6685 4.25909 12.8871C5.11864 12.1057 6.28442 11.6667 7.5 11.6667C8.71558 11.6667 9.88136 12.1057 10.7409 12.8871C11.6004 13.6685 12.0833 14.7283 12.0833 15.8333" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.3333 5.16667C13.805 5.34808 14.2105 5.66815 14.4966 6.08469C14.7827 6.50123 14.9358 6.99469 14.9358 7.5C14.9358 8.00531 14.7827 8.49877 14.4966 8.91531C14.2105 9.33185 13.805 9.65192 13.3333 9.83333M12.9167 11.8333C15.4167 12.25 17.0833 13.75 17.0833 15.8333" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 20 20" id="ico-truck" fill="none"><path d="M10.8333 5.83333H3.33333C2.64298 5.83333 2.08333 6.39298 2.08333 7.08333V12.0833C2.08333 12.7737 2.64298 13.3333 3.33333 13.3333H10.8333C11.5237 13.3333 12.0833 12.7737 12.0833 12.0833V7.08333C12.0833 6.39298 11.5237 5.83333 10.8333 5.83333Z" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.0833 8.33333H15.4167L17.5 10.8333V13.3333H12.0833V8.33333Z" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.83333 16.5C6.66176 16.5 7.33333 15.8284 7.33333 15C7.33333 14.1716 6.66176 13.5 5.83333 13.5C5.00491 13.5 4.33333 14.1716 4.33333 15C4.33333 15.8284 5.00491 16.5 5.83333 16.5Z" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.1667 16.5C14.9951 16.5 15.6667 15.8284 15.6667 15C15.6667 14.1716 14.9951 13.5 14.1667 13.5C13.3382 13.5 12.6667 14.1716 12.6667 15C12.6667 15.8284 13.3382 16.5 14.1667 16.5Z" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 20 20" id="ico-person" fill="none"><path d="M10 9.33333C11.4728 9.33333 12.6667 8.13943 12.6667 6.66667C12.6667 5.19391 11.4728 4 10 4C8.52724 4 7.33333 5.19391 7.33333 6.66667C7.33333 8.13943 8.52724 9.33333 10 9.33333Z" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.58333 16.6667C4.58333 15.3406 5.15402 14.0688 6.16984 13.1311C7.18566 12.1935 8.56341 11.6667 10 11.6667C11.4366 11.6667 12.8143 12.1935 13.8302 13.1311C14.846 14.0688 15.4167 15.3406 15.4167 16.6667" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 20 20" id="ico-sliders" fill="none"><path d="M4.16667 6.66667H15.8333M4.16667 13.3333H15.8333" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 8.58333C8.55855 8.58333 9.41667 7.72521 9.41667 6.66667C9.41667 5.60812 8.55855 4.75 7.5 4.75C6.44145 4.75 5.58333 5.60812 5.58333 6.66667C5.58333 7.72521 6.44145 8.58333 7.5 8.58333Z" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 15.25C13.5585 15.25 14.4167 14.3919 14.4167 13.3333C14.4167 12.2748 13.5585 11.4167 12.5 11.4167C11.4415 11.4167 10.5833 12.2748 10.5833 13.3333C10.5833 14.3919 11.4415 15.25 12.5 15.25Z" stroke="currentColor" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 16 16" id="ico-cl" fill="none"><path d="M10 4L6 8L10 12" stroke="currentColor" stroke-width="1.125" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 24 24" id="ico-cr"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 16 16" id="ico-search" fill="none"><path d="M8.33464 11.6575C10.5438 11.6575 12.3346 9.86668 12.3346 7.65754C12.3346 5.4484 10.5438 3.65754 8.33464 3.65754C6.1255 3.65754 4.33464 5.4484 4.33464 7.65754C4.33464 9.86668 6.1255 11.6575 8.33464 11.6575Z" stroke="currentColor" stroke-width="1.06113"/><path d="M11.3346 10.6575L13.3346 12.6575" stroke="currentColor" stroke-width="1.06113" stroke-linecap="round"/></symbol>
-<symbol viewBox="0 0 14 14" id="ico-clock" fill="none"><path d="M7 11.6667C9.57733 11.6667 11.6667 9.57733 11.6667 7C11.6667 4.42267 9.57733 2.33333 7 2.33333C4.42267 2.33333 2.33333 4.42267 2.33333 7C2.33333 9.57733 4.42267 11.6667 7 11.6667Z" stroke="currentColor" stroke-width="0.991667"/><path d="M7 4.375V7L8.75 8.16667" stroke="currentColor" stroke-width="0.991667" stroke-linecap="round"/></symbol>
-<symbol viewBox="0 0 15 15" id="ico-home" fill="none"><path d="M2.5 6.875L7.5 3.125L12.5 6.875M3.75 6.25V11.875H11.25V6.25" stroke="currentColor" stroke-width="1.0625" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 16 16" id="ico-step" fill="none"><path d="M12.5 3.5H9.5V6H7V8.5H4.5V11H2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 3.5H12.5V11H2V12.5H14V3.5Z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 18 18" id="ico-wheel" fill="none"><path d="M7.5 4.5C8.32843 4.5 9 3.82843 9 3C9 2.17157 8.32843 1.5 7.5 1.5C6.67157 1.5 6 2.17157 6 3C6 3.82843 6.67157 4.5 7.5 4.5Z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 6L8.25 10.5H12.75L15 15M5.25 8.25C4.55381 9.04565 4.2022 10.0853 4.27252 11.1402C4.34285 12.1951 4.82935 13.1788 5.625 13.875C6.42065 14.5712 7.46027 14.9228 8.51517 14.8525C9.57006 14.7821 10.5538 14.2956 11.25 13.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 18 18" id="ico-walker" fill="none"><path d="M4.5 3H13.5M6 3L3 15M12 3L15 15M4.5 9.75H9H13.5M2.25 15H4.5M13.5 15H15.75" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 16 16" id="ico-warn" fill="none"><path d="M8 2.66667L14 13.3333H2L8 2.66667Z" stroke="currentColor" stroke-width="1.13333" stroke-linejoin="round"/><path d="M8 6.66667V9.33333" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M8 11.7333C8.36819 11.7333 8.66667 11.4349 8.66667 11.0667C8.66667 10.6985 8.36819 10.4 8 10.4C7.63181 10.4 7.33333 10.6985 7.33333 11.0667C7.33333 11.4349 7.63181 11.7333 8 11.7333Z" fill="currentColor"/></symbol>
-<symbol viewBox="0 0 24 24" id="ico-info"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/></symbol>
-<symbol viewBox="0 0 24 24" id="ico-more"><circle cx="12" cy="5.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="18.5" r="1.7" fill="currentColor"/></symbol>
-<symbol viewBox="0 0 16 16" id="ico-grip" fill="currentColor"><circle cx="6" cy="4" r="1.25"/><circle cx="10" cy="4" r="1.25"/><circle cx="6" cy="8" r="1.25"/><circle cx="10" cy="8" r="1.25"/><circle cx="6" cy="12" r="1.25"/><circle cx="10" cy="12" r="1.25"/></symbol>
-<symbol viewBox="0 0 14 14" id="ico-list" fill="none"><path d="M1.75 3.5H2.15M4.75 3.5H12.25M1.75 7H2.15M4.75 7H12.25M1.75 10.5H2.15M4.75 10.5H12.25" stroke="currentColor" stroke-width="0.9975" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 14 14" id="ico-grid" fill="none"><path d="M2.78333 2.33333H5.38333C5.68333 2.33333 5.83333 2.48333 5.83333 2.78333V5.38333C5.83333 5.68333 5.68333 5.83333 5.38333 5.83333H2.78333C2.48333 5.83333 2.33333 5.68333 2.33333 5.38333V2.78333C2.33333 2.48333 2.48333 2.33333 2.78333 2.33333ZM8.61667 2.33333H11.2167C11.5167 2.33333 11.6667 2.48333 11.6667 2.78333V5.38333C11.6667 5.68333 11.5167 5.83333 11.2167 5.83333H8.61667C8.31667 5.83333 8.16667 5.68333 8.16667 5.38333V2.78333C8.16667 2.48333 8.31667 2.33333 8.61667 2.33333ZM2.78333 8.16667H5.38333C5.68333 8.16667 5.83333 8.31667 5.83333 8.61667V11.2167C5.83333 11.5167 5.68333 11.6667 5.38333 11.6667H2.78333C2.48333 11.6667 2.33333 11.5167 2.33333 11.2167V8.61667C2.33333 8.31667 2.48333 8.16667 2.78333 8.16667ZM8.61667 8.16667H11.2167C11.5167 8.16667 11.6667 8.31667 11.6667 8.61667V11.2167C11.6667 11.5167 11.5167 11.6667 11.2167 11.6667H8.61667C8.31667 11.6667 8.16667 11.5167 8.16667 11.2167V8.61667C8.16667 8.31667 8.31667 8.16667 8.61667 8.16667Z" stroke="currentColor" stroke-width="0.9975" stroke-linecap="round"/></symbol>
-<symbol viewBox="0 0 16 16" id="ico-collapse" fill="currentColor"><path d="M8.32832 11.5946C8.44194 11.5946 8.55091 11.642 8.63125 11.7264C8.71159 11.8107 8.75672 11.9251 8.75672 12.0443C8.75672 12.1636 8.71159 12.278 8.63125 12.3623C8.55091 12.4466 8.44194 12.494 8.32832 12.494H2.33074C2.21712 12.494 2.10816 12.4466 2.02782 12.3623C1.94748 12.278 1.90234 12.1636 1.90234 12.0443C1.90234 11.9251 1.94748 11.8107 2.02782 11.7264C2.10816 11.642 2.21712 11.5946 2.33074 11.5946H8.32832ZM11.5199 9.86964C11.6022 9.81283 11.7007 9.78754 11.7987 9.79802C11.8967 9.80851 11.9883 9.85413 12.058 9.9272L13.7716 11.726C13.8125 11.7674 13.8451 11.8171 13.8676 11.8719C13.89 11.9268 13.9018 11.9858 13.9023 12.0455C13.9028 12.1052 13.892 12.1644 13.8704 12.2197C13.8489 12.275 13.8171 12.3252 13.7769 12.3674C13.7366 12.4096 13.6888 12.443 13.6362 12.4656C13.5835 12.4882 13.5271 12.4996 13.4702 12.4991C13.4133 12.4986 13.3571 12.4862 13.3049 12.4626C13.2526 12.439 13.2053 12.4048 13.1658 12.3618L11.7555 10.8823L10.3452 12.3627C10.3057 12.4057 10.2584 12.4399 10.2062 12.4635C10.1539 12.4871 10.0977 12.4995 10.0408 12.5C9.98392 12.5005 9.92751 12.4891 9.87486 12.4665C9.82222 12.4439 9.77438 12.4105 9.73416 12.3683C9.69394 12.3261 9.66213 12.2759 9.64059 12.2206C9.61905 12.1653 9.60821 12.1061 9.6087 12.0464C9.6092 11.9867 9.62101 11.9277 9.64347 11.8728C9.66592 11.818 9.69855 11.7683 9.73947 11.7269L11.4531 9.9281L11.5199 9.86964ZM8.32832 8.89651C8.44194 8.89651 8.55091 8.94389 8.63125 9.02822C8.71159 9.11256 8.75672 9.22694 8.75672 9.3462C8.75672 9.46547 8.71159 9.57985 8.63125 9.66418C8.55091 9.74851 8.44194 9.79589 8.32832 9.79589H2.33074C2.21712 9.79589 2.10816 9.74851 2.02782 9.66418C1.94748 9.57985 1.90234 9.46547 1.90234 9.3462C1.90234 9.22694 1.94748 9.11256 2.02782 9.02822C2.10816 8.94389 2.21712 8.89651 2.33074 8.89651H8.32832ZM8.32832 6.19838C8.44194 6.19838 8.55091 6.24576 8.63125 6.33009C8.71159 6.41443 8.75672 6.52881 8.75672 6.64807C8.75672 6.76734 8.71159 6.88172 8.63125 6.96605C8.55091 7.05038 8.44194 7.09776 8.32832 7.09776H2.33074C2.21712 7.09776 2.10816 7.05038 2.02782 6.96605C1.94748 6.88172 1.90234 6.76734 1.90234 6.64807C1.90234 6.52881 1.94748 6.41443 2.02782 6.33009C2.10816 6.24576 2.21712 6.19838 2.33074 6.19838H8.32832ZM13.1667 3.63156C13.2065 3.58981 13.2538 3.5567 13.3058 3.53413C13.3578 3.51156 13.4136 3.49996 13.4698 3.5C13.5261 3.50004 13.5819 3.51172 13.6338 3.53437C13.6858 3.55702 13.7331 3.5902 13.7728 3.63201C13.8126 3.67382 13.8442 3.72344 13.8657 3.77805C13.8872 3.83265 13.8982 3.89117 13.8982 3.95026C13.8981 4.00934 13.887 4.06784 13.8654 4.12242C13.8439 4.17699 13.8122 4.22657 13.7724 4.26832L12.0588 6.06707C11.989 6.14059 11.8971 6.18649 11.7987 6.19698C11.7003 6.20748 11.6015 6.18191 11.519 6.12463L11.4522 6.06707L9.73861 4.26832C9.69878 4.22657 9.66718 4.17699 9.6456 4.12242C9.62402 4.06784 9.61289 4.00934 9.61285 3.95026C9.61281 3.89117 9.62386 3.83265 9.64537 3.77805C9.66687 3.72344 9.69841 3.67382 9.73819 3.63201C9.77796 3.5902 9.82519 3.55702 9.87718 3.53437C9.92917 3.51172 9.9849 3.50004 10.0412 3.5C10.0975 3.49996 10.1532 3.51156 10.2052 3.53413C10.2573 3.5567 10.3045 3.58981 10.3444 3.63156L11.7555 5.11283L13.1667 3.63156ZM8.32832 3.50025C8.44194 3.50025 8.55091 3.54763 8.63125 3.63196C8.71159 3.71629 8.75672 3.83067 8.75672 3.94994C8.75672 4.0692 8.71159 4.18358 8.63125 4.26792C8.55091 4.35225 8.44194 4.39963 8.32832 4.39963H2.33074C2.21712 4.39963 2.10816 4.35225 2.02782 4.26792C1.94748 4.18358 1.90234 4.0692 1.90234 3.94994C1.90234 3.83067 1.94748 3.71629 2.02782 3.63196C2.10816 3.54763 2.21712 3.50025 2.33074 3.50025H8.32832Z"/></symbol>
-<symbol viewBox="0 0 24 24" id="ico-grip"><circle cx="9" cy="6" r="1.5" fill="currentColor"/><circle cx="15" cy="6" r="1.5" fill="currentColor"/><circle cx="9" cy="12" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><circle cx="9" cy="18" r="1.5" fill="currentColor"/><circle cx="15" cy="18" r="1.5" fill="currentColor"/></symbol>
-<symbol viewBox="0 0 16 16" id="ico-check" fill="none"><path d="M3 8.16667L6 11.1667L12.3333 4.5" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 14 14" id="ico-steer" fill="none"><path d="M7 11.7833C9.64176 11.7833 11.7833 9.64176 11.7833 7C11.7833 4.35824 9.64176 2.21667 7 2.21667C4.35824 2.21667 2.21667 4.35824 2.21667 7C2.21667 9.64176 4.35824 11.7833 7 11.7833Z" stroke="currentColor" stroke-width="0.991667"/><path d="M7 8.4C7.7732 8.4 8.4 7.7732 8.4 7C8.4 6.2268 7.7732 5.6 7 5.6C6.2268 5.6 5.6 6.2268 5.6 7C5.6 7.7732 6.2268 8.4 7 8.4Z" stroke="currentColor" stroke-width="0.991667"/><path d="M7 5.6V2.33333M5.775 7.875L2.91667 9.91667M8.225 7.875L11.0833 9.91667" stroke="currentColor" stroke-width="0.991667" stroke-linecap="round"/></symbol>
-<symbol viewBox="0 0 24 24" id="ico-x"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-<symbol viewBox="0 0 16 16" id="ico-undo" fill="none"><path d="M6 10L2.66667 6.66667L6 3.33333M2.66667 6.66667H9.33333C10.3942 6.66667 11.4116 7.08809 12.1618 7.83824C12.9119 8.58839 13.3333 9.6058 13.3333 10.6667C13.3333 11.7275 12.9119 12.7449 12.1618 13.4951C11.4116 14.2452 10.3942 14.6667 9.33333 14.6667" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 16 16" id="ico-redo" fill="none"><path d="M10 10L13.3333 6.66667L10 3.33333M13.3333 6.66667H6.66667C5.6058 6.66667 4.58839 7.08809 3.83824 7.83824C3.08809 8.58839 2.66667 9.6058 2.66667 10.6667C2.66667 11.7275 3.08809 12.7449 3.83824 13.4951C4.58839 14.2452 5.6058 14.6667 6.66667 14.6667" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol viewBox="0 0 24 24" id="ico-db"><ellipse cx="12" cy="6" rx="7" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
-<symbol viewBox="0 0 24 24" id="ico-spark"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" fill="currentColor"/></symbol>
-<symbol viewBox="0 0 24 24" id="ico-box"><rect x="4" y="7" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 11h16" stroke="currentColor" stroke-width="1.7"/></symbol>
-<symbol viewBox="0 0 24 24" id="ico-burger" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
-<symbol viewBox="0 0 20 20" id="ico-arrowl" fill="none"><path d="M16 10H4M9 5l-5 5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-</defs></svg>
-
-<div class="win">
-  <nav class="rail">
-    <button class="rail-burger" title="メニュー"><svg><use href="#ico-burger"/></svg></button>
-    <div class="ic" title="利用者"><svg><use href="#ico-people"/></svg><span class="lbl">利用者</span></div>
-    <div class="ic on" title="送迎プラン"><svg><use href="#ico-route"/></svg><span class="lbl">送迎</span><span class="rail-badge">1</span></div>
-    <div class="ic" title="車両"><svg><use href="#ico-truck"/></svg><span class="lbl">車両</span></div>
-    <div class="ic" title="クルー"><svg><use href="#ico-person"/></svg><span class="lbl">クルー</span></div>
-    <div class="rail-spacer"></div>
-    <div class="ic" title="設定"><svg><use href="#ico-sliders"/></svg><span class="lbl">設定</span></div>
-  </nav>
-
-  <div class="main">
-    <!-- 上部バー（グレーのクローム：ここだけ灰色） -->
-    <div class="topbar">
-      <button class="tb-home" title="一覧へ戻る" data-crumb-list><svg><use href="#ico-arrowl"/></svg></button>
-      <nav class="tb-crumb tb-title" aria-label="パンくず"></nav>
-      <span class="tb-status" id="tbStatus"></span>
-      <span class="tb-spring"></span>
-      <span class="tb-issue" id="tbIssue"></span>
-      <label class="search"><svg><use href="#ico-search"/></svg><input id="searchInput" placeholder="利用者・車両を検索" autocomplete="off"><div class="search-pop" id="searchPop"></div></label>
-      <span class="iconbtn" id="btn-undo" data-tip="元に戻す"><svg><use href="#ico-undo"/></svg></span>
-      <span class="iconbtn" id="btn-redo" data-tip="やり直す"><svg><use href="#ico-redo"/></svg></span>
-      <span class="tb-svt" id="tbsvt"></span>
-      <span class="tb-actions" id="tbpub"></span>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">cycle10</p>
+      <h1>デイサービス送迎管理プロトタイプ</h1>
+      <p class="lead">送迎プランのPC管理画面と、その土台となるデザインシステムです。下から選んでください。</p>
+    </header>
+    <div class="grid">
+      <a class="card" href="app.html">
+        <span class="ic">🚐</span>
+        <span class="ct">プロトタイプ本体</span>
+        <p class="cd">送迎プラン管理画面。トップ／リスト／グリッドの3表示と座席マップ。</p>
+        <span class="arrow">開く →</span>
+      </a>
+      <a class="card" href="design-system.html">
+        <span class="ic">🎨</span>
+        <span class="ct">デザインシステム</span>
+        <p class="cd">カラー・タイポ・スペーシング・コンポーネントのトークン一覧。</p>
+        <span class="arrow">開く →</span>
+      </a>
     </div>
-    <!-- 白い浮き上がるメインビュー（統計バー＋2ペインを内包） -->
-    <div class="mainview">
-      <div class="planlist" id="planlist"></div>
-      <div class="statsbar" id="stats"></div>
-      <div class="board" id="board"></div>
-    </div>
+    <footer>cycle10 ・ UIビジュアルルール反映版</footer>
   </div>
-</div>
-
-<script src="data.js?v=c77-3"></script>
-<script src="app.js?v=c9-10"></script>
 </body>
 </html>
