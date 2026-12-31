@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>U1-3 ・ こだわりカルテ（A/C/D 3案）</title>
-<link rel="stylesheet" href="style.css?v=c72-1">
+<link rel="stylesheet" href="./style.css">
 <style>
   body{background:#eceef2;padding:24px}
   .kt-top{max-width:1180px;margin:0 auto 20px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
@@ -84,8 +84,8 @@
   <div class="kt-col"><p class="kt-caption"><b>D案</b> プロフ固定スクロール</p><div id="colD"></div></div>
 </div>
 
-<script src="data.js?v=c72-1"></script>
-<script>
+<script type="module">
+import './data.js';
 const F=window.PLANA;
 const pin=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg>`;
 const person=`<svg viewBox="0 0 20 20" fill="none"><path d="M10 9.3a2.7 2.7 0 100-5.3 2.7 2.7 0 000 5.3Z" stroke="currentColor" stroke-width="1.4"/><path d="M4.6 16.7a5.4 5.4 0 0110.8 0" stroke="currentColor" stroke-width="1.4"/></svg>`;

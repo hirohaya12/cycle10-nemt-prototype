@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>サイクル10 ・ UIビジュアルルール反映（階層・主役・整列・ボーダー）</title>
-<link rel="stylesheet" href="style.css?v=c10-31">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <!-- アイコン sprite -->
@@ -50,33 +50,36 @@
     <div class="ic" title="車両"><svg><use href="#ico-truck"/></svg><span class="lbl">車両</span></div>
     <div class="ic" title="クルー"><svg><use href="#ico-person"/></svg><span class="lbl">クルー</span></div>
     <div class="rail-spacer"></div>
-    <div class="ic" title="設定"><svg><use href="#ico-sliders"/></svg><span class="lbl">設定</span></div>
+    <div class="ic" title="設定"><span class="board-icon" aria-hidden="true"><img src="./assets/dispatch-board/e305d8b9b5ad296c.svg" width="20" height="20" alt=""><svg><use href="#ico-sliders"/></svg></span><span class="lbl">設定</span></div>
   </nav>
 
   <div class="main">
     <!-- 上部バー（グレーのクローム：ここだけ灰色） -->
     <div class="topbar">
-      <button class="tb-home" title="一覧へ戻る" data-crumb-list><svg><use href="#ico-arrowl"/></svg></button>
+      <button class="tb-home" aria-label="一覧へ戻る" title="一覧へ戻る" data-crumb-list data-header-icon="back"><svg aria-hidden="true"><use href="#ico-arrowl"/></svg></button>
       <nav class="tb-crumb tb-title" aria-label="パンくず"></nav>
       <span class="tb-status" id="tbStatus"></span>
       <span class="tb-spring"></span>
       <span class="tb-issue" id="tbIssue"></span>
-      <label class="search"><svg><use href="#ico-search"/></svg><input id="searchInput" placeholder="利用者・車両を検索" autocomplete="off"><div class="search-pop" id="searchPop"></div></label>
-      <span class="iconbtn" id="btn-undo" data-tip="元に戻す"><svg><use href="#ico-undo"/></svg></span>
-      <span class="iconbtn" id="btn-redo" data-tip="やり直す"><svg><use href="#ico-redo"/></svg></span>
-      <span class="tb-svt" id="tbsvt"></span>
+      <div class="search">
+        <button type="button" class="search-trigger" id="searchTrigger" aria-label="検索" aria-expanded="false" aria-controls="searchInput" data-header-icon="search"><svg aria-hidden="true"><use href="#ico-search"/></svg></button>
+        <input type="search" id="searchInput" aria-label="利用者・車両を検索" placeholder="利用者・車両を検索" autocomplete="off">
+        <div class="search-pop" id="searchPop"></div>
+      </div>
+      <button type="button" class="iconbtn" id="btn-undo" aria-label="元に戻す" data-tip="元に戻す" data-header-icon="undo" disabled></button>
+      <button type="button" class="iconbtn" id="btn-redo" aria-label="やり直す" data-tip="やり直す" data-header-icon="redo" disabled></button>
       <span class="tb-actions" id="tbpub"></span>
     </div>
     <!-- 白い浮き上がるメインビュー（統計バー＋2ペインを内包） -->
     <div class="mainview">
       <div class="planlist" id="planlist"></div>
       <div class="statsbar" id="stats"></div>
+      <div class="tb-svt" id="tbsvt"></div>
       <div class="board" id="board"></div>
     </div>
   </div>
 </div>
 
-<script src="data.js?v=c77-3"></script>
-<script src="app.js?v=c9-10"></script>
+<script type="module" src="./app.js"></script>
 </body>
 </html>
